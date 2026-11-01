@@ -1,0 +1,87 @@
+[
+  {
+    "run": "eval_p33_p4mix0_new",
+    "weights": "p4_mix_s0_best.pt",
+    "seen_source": "tile-split",
+    "all": {
+      "n": 55,
+      "iou": 0.6859
+    },
+    "seen": {
+      "n": 45,
+      "iou": 0.715
+    },
+    "unseen": {
+      "n": 10,
+      "iou": 0.5547
+    }
+  },
+  {
+    "run": "eval_p33_p16full0_new",
+    "weights": "p16_full_s0_best.pt",
+    "seen_source": "tile-split",
+    "all": {
+      "n": 55,
+      "iou": 0.717
+    },
+    "seen": {
+      "n": 45,
+      "iou": 0.7135
+    },
+    "unseen": {
+      "n": 10,
+      "iou": 0.7326
+    }
+  },
+  {
+    "run": "eval_p33_orig_old",
+    "weights": "yolo26m_seg_custom_best.pt",
+    "seen_source": "original",
+    "all": {
+      "n": 55,
+      "iou": 0.388
+    },
+    "seen": {
+      "n": 42,
+      "iou": 0.4175
+    },
+    "unseen": {
+      "n": 13,
+      "iou": 0.2927
+    }
+  },
+  {
+    "run": "eval_p33_orig_new",
+    "weights": "yolo26m_seg_custom_best.pt",
+    "seen_source": "original",
+    "all": {
+      "n": 55,
+      "iou": 0.3779
+    },
+    "seen": {
+      "n": 42,
+      "iou": 0.4235
+    },
+    "unseen": {
+      "n": 13,
+      "iou": 0.2304
+    }
+  },
+  {
+    "run": "eval_p24_shipped_p4mix0",
+    "weights": "p4_mix_s0_best.pt",
+    "seen_source": "tile-split",
+    "all": {
+      "n": 55,
+      "iou": 0.6774
+    },
+    "seen": {
+      "n": 45,
+      "iou": 0.7057
+    },
+    "unseen": {
+      "n": 10,
+      "iou": 0.5504
+    }
+  }
+]

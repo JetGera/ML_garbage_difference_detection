@@ -41,6 +41,29 @@ except ImportError:
 DEFAULT_EFFICIENTNET_WEIGHTS_PATH = Path(__file__).resolve().parent.parent.parent / "weights" / "efficientnet_best.pt"
 
 
+def _env_int(name: str, default: int) -> int:
+    """Целое из окружения; при мусоре — значение по умолчанию."""
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _env_scales(name: str, default: tuple[float, ...]) -> tuple[float, ...]:
+    """Масштабы кропов из окружения: "0.34,0.64". Пустая строка = один масштаб."""
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        vals = tuple(float(v) for v in raw.split(",") if v.strip())
+    except ValueError:
+        return default
+    return vals or default
+
+
 EFFICIENTNET_CLS_CONFIG = {
     # Model architecture name passed to timm.create_model.
     "model_name": "efficientnet_b2",
@@ -72,10 +95,15 @@ EFFICIENTNET_CLS_CONFIG = {
     "proxy_keyword_weight": 0.75,
     "proxy_entropy_weight": 0.25,
     # Multi-crop aggregation for local trash evidence.
+    #
+    # Цена: до 15 кропов в 4 масштабах на КАЖДЫЙ снимок, то есть до 30 прогонов
+    # сети на пару. Это вторая по величине статья расхода после детектора.
+    # Переопределения нужны, чтобы измерить, сколько кропов реально влияет на
+    # вердикт, а не гадать — см. jobs/p18_effnet_crops.sh.
     "score_crop_scale": 0.48,
-    "score_crop_scales": (0.22, 0.34, 0.48, 0.64),
+    "score_crop_scales": _env_scales("EFFNET_CROP_SCALES", (0.22, 0.34, 0.48, 0.64)),
     "score_crop_min_side": 60,
-    "score_crop_max_count": 15,
+    "score_crop_max_count": _env_int("EFFNET_CROP_MAX_COUNT", 15),
     "score_crop_max_weight": 0.92,
     # Difference heatmap tuning.
     "difference_focus_bottom_weight": 1.35,

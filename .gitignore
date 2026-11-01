@@ -34,3 +34,12 @@ results/training/
 README.md
 __init__.py
 metrics/
+# Lokálne nastavenie služby a veľké exporty modelov
+api/.env
+*.onnx
+*.joblib
+# Tabuľka váh a kód metrík patria do repozitára
+!weights/README.md
+!metrics/
+metrics/*
+!metrics/*.py

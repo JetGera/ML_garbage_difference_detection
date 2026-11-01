@@ -191,6 +191,7 @@ class DinoV2CdRunner:
             heatmap=heatmap,
             overlay=overlay,
             preview=preview,
+            semantic_mask=semantic_mask,
         )
 
         # save cleaned artifacts
@@ -632,6 +633,7 @@ class DinoV2CdRunner:
         heatmap: np.ndarray,
         overlay: np.ndarray,
         preview: np.ndarray,
+        semantic_mask: np.ndarray | None = None,
     ) -> dict[str, Path]:
         artifacts = {
             "aligned_before": output_dir / "aligned_before.png",
@@ -642,6 +644,10 @@ class DinoV2CdRunner:
             "semantic_overlay": output_dir / "semantic_overlay.png",
             "preview": output_dir / "preview.png",
         }
+        # The binary mask was computed but never exported, so evaluation had no
+        # mask to score and this method showed up as "n/a" in the comparison.
+        if semantic_mask is not None:
+            artifacts["change_mask"] = output_dir / "change_mask.png"
 
         cv2.imwrite(str(artifacts["aligned_before"]), aligned_before)
         cv2.imwrite(str(artifacts["aligned_after"]), aligned_after)
@@ -650,6 +656,8 @@ class DinoV2CdRunner:
         cv2.imwrite(str(artifacts["semantic_heatmap"]), heatmap)
         cv2.imwrite(str(artifacts["semantic_overlay"]), overlay)
         cv2.imwrite(str(artifacts["preview"]), preview)
+        if semantic_mask is not None:
+            cv2.imwrite(str(artifacts["change_mask"]), semantic_mask)
         return artifacts
 
     def _slugify(self, value: str) -> str:

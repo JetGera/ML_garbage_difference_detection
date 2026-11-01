@@ -1,0 +1,820 @@
+{
+  "clean_1": {
+    "class": "named_ai",
+    "shift_px": 8.895,
+    "top_corr": 0.2748,
+    "response": 0.1188,
+    "kind": "cleaned",
+    "after": "AI_after.png",
+    "ai_in_name": true,
+    "generated": true
+  },
+  "clean_10": {
+    "class": "photo",
+    "shift_px": 121.611,
+    "top_corr": 0.8151,
+    "response": 0.0305,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_11": {
+    "class": "photo",
+    "shift_px": 17.962,
+    "top_corr": 0.4089,
+    "response": 0.0083,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_12": {
+    "class": "photo",
+    "shift_px": 37.139,
+    "top_corr": 0.4542,
+    "response": -0.0133,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_13": {
+    "class": "photo",
+    "shift_px": 47.603,
+    "top_corr": 0.5122,
+    "response": 0.003,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_14": {
+    "class": "photo",
+    "shift_px": 13.052,
+    "top_corr": 0.3894,
+    "response": 0.1734,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_15": {
+    "class": "photo",
+    "shift_px": 85.137,
+    "top_corr": 0.1493,
+    "response": 0.0161,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_16": {
+    "class": "photo",
+    "shift_px": 1.95,
+    "top_corr": 0.5549,
+    "response": 0.0859,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_17": {
+    "class": "derived",
+    "shift_px": 0.035,
+    "top_corr": 0.9335,
+    "response": 0.6605,
+    "kind": "cleaned",
+    "after": "after_AI.png",
+    "ai_in_name": true,
+    "generated": true
+  },
+  "clean_18": {
+    "class": "photo",
+    "shift_px": 79.797,
+    "top_corr": 0.6266,
+    "response": 0.0149,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_19": {
+    "class": "photo",
+    "shift_px": 35.619,
+    "top_corr": 0.9508,
+    "response": 0.0073,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_2": {
+    "class": "photo",
+    "shift_px": 22.646,
+    "top_corr": 0.5639,
+    "response": 0.0228,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_20": {
+    "class": "photo",
+    "shift_px": 7.364,
+    "top_corr": 0.9523,
+    "response": 0.0158,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_21": {
+    "class": "photo",
+    "shift_px": 69.396,
+    "top_corr": 0.8952,
+    "response": 0.0117,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_22": {
+    "class": "photo",
+    "shift_px": 71.321,
+    "top_corr": 0.5322,
+    "response": 0.04,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_23": {
+    "class": "photo",
+    "shift_px": 36.824,
+    "top_corr": 0.9465,
+    "response": 0.0419,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_24": {
+    "class": "photo",
+    "shift_px": 42.438,
+    "top_corr": 0.4835,
+    "response": 0.1698,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_25 bad": {
+    "class": "photo",
+    "shift_px": 63.106,
+    "top_corr": 0.7924,
+    "response": 0.0099,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_25 easy": {
+    "class": "photo",
+    "shift_px": 46.378,
+    "top_corr": 0.8369,
+    "response": 0.0195,
+    "kind": "cleaned",
+    "after": "after 3.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_26": {
+    "class": "photo",
+    "shift_px": 43.037,
+    "top_corr": 0.6111,
+    "response": 0.1265,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_27": {
+    "class": "photo",
+    "shift_px": 41.419,
+    "top_corr": 0.6615,
+    "response": 0.0058,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_28": {
+    "class": "photo",
+    "shift_px": 83.01,
+    "top_corr": 0.5699,
+    "response": -0.0026,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_29": {
+    "class": "photo",
+    "shift_px": 65.811,
+    "top_corr": 0.7714,
+    "response": -0.0238,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_3": {
+    "class": "named_ai",
+    "shift_px": 2.487,
+    "top_corr": 0.7837,
+    "response": 0.3635,
+    "kind": "cleaned",
+    "after": "AI_after.png",
+    "ai_in_name": true,
+    "generated": true
+  },
+  "clean_30": {
+    "class": "photo",
+    "shift_px": 49.526,
+    "top_corr": 0.4345,
+    "response": 0.0097,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_31": {
+    "class": "photo",
+    "shift_px": 32.631,
+    "top_corr": 0.8292,
+    "response": 0.0755,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_32": {
+    "class": "photo",
+    "shift_px": 35.66,
+    "top_corr": 0.1837,
+    "response": 0.013,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_33": {
+    "class": "photo",
+    "shift_px": 42.418,
+    "top_corr": 0.5528,
+    "response": 0.0431,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_34": {
+    "class": "photo",
+    "shift_px": 32.265,
+    "top_corr": 0.6995,
+    "response": 0.0014,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_35": {
+    "class": "photo",
+    "shift_px": 80.15,
+    "top_corr": 0.4235,
+    "response": 0.0228,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_36": {
+    "class": "photo",
+    "shift_px": 65.354,
+    "top_corr": 0.4321,
+    "response": 0.0393,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_37": {
+    "class": "photo",
+    "shift_px": 15.938,
+    "top_corr": 0.7752,
+    "response": 0.0094,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_38": {
+    "class": "photo",
+    "shift_px": 31.715,
+    "top_corr": 0.9116,
+    "response": 0.0159,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_39": {
+    "class": "photo",
+    "shift_px": 21.915,
+    "top_corr": 0.5131,
+    "response": 0.0075,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_4": {
+    "class": "photo",
+    "shift_px": 51.183,
+    "top_corr": 0.7429,
+    "response": -0.0074,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_40": {
+    "class": "photo",
+    "shift_px": 48.421,
+    "top_corr": 0.4491,
+    "response": 0.018,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_41": {
+    "class": "photo",
+    "shift_px": 82.041,
+    "top_corr": 0.3662,
+    "response": 0.0006,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_42": {
+    "class": "photo",
+    "shift_px": 35.478,
+    "top_corr": 0.4039,
+    "response": 0.0161,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_43": {
+    "class": "photo",
+    "shift_px": 79.04,
+    "top_corr": 0.3146,
+    "response": 0.0279,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_43#2": {
+    "class": "photo",
+    "shift_px": 10.952,
+    "top_corr": 0.2927,
+    "response": 0.0121,
+    "kind": "cleaned",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_44": {
+    "class": "photo",
+    "shift_px": 9.205,
+    "top_corr": 0.7349,
+    "response": 0.0248,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_44#2": {
+    "class": "photo",
+    "shift_px": 80.132,
+    "top_corr": 0.9381,
+    "response": 0.0202,
+    "kind": "cleaned",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_45": {
+    "class": "photo",
+    "shift_px": 40.836,
+    "top_corr": 0.5016,
+    "response": -0.0018,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_45#2": {
+    "class": "photo",
+    "shift_px": 36.292,
+    "top_corr": 0.6376,
+    "response": 0.0111,
+    "kind": "cleaned",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_46": {
+    "class": "photo",
+    "shift_px": 11.097,
+    "top_corr": 0.5328,
+    "response": 0.0096,
+    "kind": "cleaned",
+    "after": "after 1.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_47": {
+    "class": "photo",
+    "shift_px": 24.219,
+    "top_corr": 0.7671,
+    "response": 0.0309,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_48": {
+    "class": "photo",
+    "shift_px": 68.818,
+    "top_corr": 0.6194,
+    "response": 0.019,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_49": {
+    "class": "photo",
+    "shift_px": 52.662,
+    "top_corr": 0.5129,
+    "response": 0.2838,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_5": {
+    "class": "photo",
+    "shift_px": 21.973,
+    "top_corr": 0.5376,
+    "response": 0.049,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_50": {
+    "class": "photo",
+    "shift_px": 27.814,
+    "top_corr": 0.8107,
+    "response": 0.0035,
+    "kind": "cleaned",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_6": {
+    "class": "photo",
+    "shift_px": 77.171,
+    "top_corr": 0.7492,
+    "response": 0.004,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_67": {
+    "class": "photo",
+    "shift_px": 1.521,
+    "top_corr": 0.8228,
+    "response": 0.054,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_7": {
+    "class": "photo",
+    "shift_px": 28.163,
+    "top_corr": 0.7119,
+    "response": -0.0092,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_8": {
+    "class": "photo",
+    "shift_px": 114.12,
+    "top_corr": 0.7366,
+    "response": 0.0025,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_9": {
+    "class": "photo",
+    "shift_px": 39.428,
+    "top_corr": 0.6496,
+    "response": 0.0225,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_53": {
+    "class": "photo",
+    "shift_px": 45.589,
+    "top_corr": -0.2818,
+    "response": 0.043,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_54": {
+    "class": "photo",
+    "shift_px": 39.412,
+    "top_corr": 0.7221,
+    "response": 0.0013,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_55": {
+    "class": "photo",
+    "shift_px": 101.518,
+    "top_corr": 0.1318,
+    "response": 0.0158,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_56": {
+    "class": "photo",
+    "shift_px": 19.671,
+    "top_corr": -0.0314,
+    "response": 0.0357,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_57": {
+    "class": "photo",
+    "shift_px": 17.228,
+    "top_corr": 0.9495,
+    "response": 0.066,
+    "kind": "cleaned",
+    "after": "after.jpg",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_58": {
+    "class": "photo",
+    "shift_px": 36.977,
+    "top_corr": 0.404,
+    "response": 0.0175,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_59": {
+    "class": "photo",
+    "shift_px": 87.623,
+    "top_corr": 0.5883,
+    "response": 0.0329,
+    "kind": "cleaned",
+    "after": "after 1.jpg",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_60": {
+    "class": "photo",
+    "shift_px": 55.248,
+    "top_corr": 0.6633,
+    "response": 0.0177,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_61": {
+    "class": "photo",
+    "shift_px": 62.927,
+    "top_corr": 0.6496,
+    "response": 0.0341,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_62": {
+    "class": "photo",
+    "shift_px": 93.47,
+    "top_corr": 0.7853,
+    "response": -0.0035,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_63": {
+    "class": "photo",
+    "shift_px": 112.858,
+    "top_corr": 0.4528,
+    "response": 0.0175,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_64": {
+    "class": "photo",
+    "shift_px": 33.68,
+    "top_corr": 0.4759,
+    "response": 0.0259,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "clean_extra_65": {
+    "class": "derived",
+    "shift_px": 0.052,
+    "top_corr": 0.9518,
+    "response": 0.1937,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": true
+  },
+  "clean_extra_66": {
+    "class": "derived",
+    "shift_px": 0.024,
+    "top_corr": 0.9958,
+    "response": 0.4574,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": true
+  },
+  "clean_extra_67": {
+    "class": "photo",
+    "shift_px": 1.521,
+    "top_corr": 0.8228,
+    "response": 0.054,
+    "kind": "cleaned",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "garbage_2": {
+    "class": "photo",
+    "shift_px": 41.685,
+    "top_corr": 0.5383,
+    "response": 0.0226,
+    "kind": "still_garbage",
+    "after": "after (still garbage on the ground).png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "already_clean_1": {
+    "class": "photo",
+    "shift_px": 57.756,
+    "top_corr": 0.4321,
+    "response": 0.0171,
+    "kind": "already_clean",
+    "after": "after 5.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "already_clean_2": {
+    "class": "photo",
+    "shift_px": 84.8,
+    "top_corr": 0.9367,
+    "response": 0.0041,
+    "kind": "already_clean",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "already_clean_3": {
+    "class": "photo",
+    "shift_px": 72.005,
+    "top_corr": 0.5572,
+    "response": 0.0207,
+    "kind": "already_clean",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "already_clean_4": {
+    "class": "photo",
+    "shift_px": 45.066,
+    "top_corr": 0.3954,
+    "response": 0.0459,
+    "kind": "already_clean",
+    "after": "after 2.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_cleaned_real_1": {
+    "class": "identical",
+    "shift_px": 0.0,
+    "top_corr": 1.0,
+    "kind": "not_cleaned_real",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_cleaned_real_2": {
+    "class": "photo",
+    "shift_px": 22.739,
+    "top_corr": 0.7397,
+    "response": 0.0688,
+    "kind": "not_cleaned_real",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_cleaned_real_4": {
+    "class": "identical",
+    "shift_px": 0.0,
+    "top_corr": 1.0,
+    "kind": "not_cleaned_real",
+    "after": "after.jpg",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_cleaned_real_52": {
+    "class": "photo",
+    "shift_px": 81.421,
+    "top_corr": 0.919,
+    "response": -0.0008,
+    "kind": "not_cleaned_real",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_cleaned_real_68": {
+    "class": "derived",
+    "shift_px": 0.18,
+    "top_corr": 0.9872,
+    "response": 0.2644,
+    "kind": "not_cleaned_real",
+    "after": "after.png",
+    "ai_in_name": false,
+    "generated": true
+  },
+  "not_same_scene_1": {
+    "class": "photo",
+    "shift_px": 72.475,
+    "top_corr": 0.8992,
+    "response": 0.0098,
+    "kind": "not_same_scene",
+    "after": "after.jpg",
+    "ai_in_name": false,
+    "generated": false
+  },
+  "not_same_scene_2": {
+    "class": "photo",
+    "shift_px": 107.549,
+    "top_corr": 0.5014,
+    "response": 0.0026,
+    "kind": "not_same_scene",
+    "after": "after.JPG",
+    "ai_in_name": false,
+    "generated": false
+  }
+}

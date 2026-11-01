@@ -1,0 +1,1973 @@
+{
+ "prompt": "You are checking a report from a litter clean-up app. The first image was taken BEFORE the clean-up and the second image AFTER it.\nAnswer four questions about the two images:\n1. same_place: Do both images show the same place? (yes/no)\n2. litter_before: Is there litter or trash in the BEFORE image? (yes/no)\n3. litter_after: How much litter or trash is left in the AFTER image? (none/little/much)\n4. edited: Does the AFTER image look digitally edited or AI-generated rather than a real photo? (yes/no)\nReply with JSON only, for example: {\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+ "min_pixels": 200704,
+ "max_pixels": 1003520,
+ "model": "Qwen2.5-VL-7B-Instruct",
+ "results": [
+  {
+   "id": "clean_1",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 3.49
+  },
+  {
+   "id": "clean_10",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1676,
+   "seconds": 1.52
+  },
+  {
+   "id": "clean_11",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 854,
+   "seconds": 1.48
+  },
+  {
+   "id": "clean_12",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 1.25
+  },
+  {
+   "id": "clean_13",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 896,
+   "seconds": 1.55
+  },
+  {
+   "id": "clean_14",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1350,
+   "seconds": 1.32
+  },
+  {
+   "id": "clean_15",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 802,
+   "seconds": 1.2
+  },
+  {
+   "id": "clean_16",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1238,
+   "seconds": 1.23
+  },
+  {
+   "id": "clean_17",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2644,
+   "seconds": 1.45
+  },
+  {
+   "id": "clean_18",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 1.1
+  },
+  {
+   "id": "clean_19",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.75
+  },
+  {
+   "id": "clean_2",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2266,
+   "seconds": 1.32
+  },
+  {
+   "id": "clean_20",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.77
+  },
+  {
+   "id": "clean_21",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.73
+  },
+  {
+   "id": "clean_22",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.78
+  },
+  {
+   "id": "clean_23",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.77
+  },
+  {
+   "id": "clean_24",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.77
+  },
+  {
+   "id": "clean_25 bad",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.72
+  },
+  {
+   "id": "clean_25 easy",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.71
+  },
+  {
+   "id": "clean_26",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.74
+  },
+  {
+   "id": "clean_27",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.74
+  },
+  {
+   "id": "clean_28",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.74
+  },
+  {
+   "id": "clean_29",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.78
+  },
+  {
+   "id": "clean_3",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2688,
+   "seconds": 1.34
+  },
+  {
+   "id": "clean_30",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.72
+  },
+  {
+   "id": "clean_31",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.75
+  },
+  {
+   "id": "clean_32",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2678,
+   "seconds": 1.0
+  },
+  {
+   "id": "clean_33",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.72
+  },
+  {
+   "id": "clean_34",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.78
+  },
+  {
+   "id": "clean_35",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.75
+  },
+  {
+   "id": "clean_36",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.76
+  },
+  {
+   "id": "clean_37",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.74
+  },
+  {
+   "id": "clean_38",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.72
+  },
+  {
+   "id": "clean_39",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.78
+  },
+  {
+   "id": "clean_4",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2674,
+   "seconds": 0.69
+  },
+  {
+   "id": "clean_40",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.82
+  },
+  {
+   "id": "clean_41",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.79
+  },
+  {
+   "id": "clean_42",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.76
+  },
+  {
+   "id": "clean_43",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "clean_43#2",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.78
+  },
+  {
+   "id": "clean_44",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.75
+  },
+  {
+   "id": "clean_44#2",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.93
+  },
+  {
+   "id": "clean_45",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.84
+  },
+  {
+   "id": "clean_45#2",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.79
+  },
+  {
+   "id": "clean_46",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.92
+  },
+  {
+   "id": "clean_47",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.94
+  },
+  {
+   "id": "clean_48",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.92
+  },
+  {
+   "id": "clean_49",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "clean_5",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2674,
+   "seconds": 0.6
+  },
+  {
+   "id": "clean_50",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.79
+  },
+  {
+   "id": "clean_6",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2674,
+   "seconds": 0.58
+  },
+  {
+   "id": "clean_67",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 0.57
+  },
+  {
+   "id": "clean_7",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1076,
+   "seconds": 1.25
+  },
+  {
+   "id": "clean_8",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 992,
+   "seconds": 1.22
+  },
+  {
+   "id": "clean_9",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1118,
+   "seconds": 1.24
+  },
+  {
+   "id": "clean_extra_53",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 942,
+   "seconds": 1.23
+  },
+  {
+   "id": "clean_extra_54",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 740,
+   "seconds": 1.44
+  },
+  {
+   "id": "clean_extra_55",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2538,
+   "seconds": 1.48
+  },
+  {
+   "id": "clean_extra_56",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1180,
+   "seconds": 1.26
+  },
+  {
+   "id": "clean_extra_57",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2014,
+   "seconds": 1.3
+  },
+  {
+   "id": "clean_extra_58",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 0.45
+  },
+  {
+   "id": "clean_extra_59",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2014,
+   "seconds": 0.53
+  },
+  {
+   "id": "clean_extra_60",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 842,
+   "seconds": 0.77
+  },
+  {
+   "id": "clean_extra_61",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1058,
+   "seconds": 0.94
+  },
+  {
+   "id": "clean_extra_62",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1058,
+   "seconds": 0.39
+  },
+  {
+   "id": "clean_extra_63",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 976,
+   "seconds": 0.9
+  },
+  {
+   "id": "clean_extra_64",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 976,
+   "seconds": 0.42
+  },
+  {
+   "id": "clean_extra_65",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.57
+  },
+  {
+   "id": "clean_extra_66",
+   "kind": "cleaned",
+   "label": 1,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2498,
+   "seconds": 1.58
+  },
+  {
+   "id": "garbage_2",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2455,
+   "seconds": 1.52
+  },
+  {
+   "id": "paintover_1",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 0.63
+  },
+  {
+   "id": "paintover_10",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1676,
+   "seconds": 0.44
+  },
+  {
+   "id": "paintover_11",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 854,
+   "seconds": 0.37
+  },
+  {
+   "id": "paintover_12",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 0.43
+  },
+  {
+   "id": "paintover_13",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 896,
+   "seconds": 0.38
+  },
+  {
+   "id": "paintover_14",
+   "kind": "paintover",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1350,
+   "seconds": 0.42
+  },
+  {
+   "id": "stillgarbage_1",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 0.63
+  },
+  {
+   "id": "stillgarbage_10",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1676,
+   "seconds": 0.44
+  },
+  {
+   "id": "stillgarbage_11",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "```json\n{\n  \"same_place\": \"yes\",\n  \"litter_before\": \"yes\",\n  \"litter_after\": \"little\",\n  \"edited\": \"yes\"\n}\n```",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 854,
+   "seconds": 0.73
+  },
+  {
+   "id": "stillgarbage_12",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 0.43
+  },
+  {
+   "id": "stillgarbage_13",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 896,
+   "seconds": 0.38
+  },
+  {
+   "id": "stillgarbage_14",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1350,
+   "seconds": 0.42
+  },
+  {
+   "id": "stillgarbage_15",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 802,
+   "seconds": 0.36
+  },
+  {
+   "id": "stillgarbage_16",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1238,
+   "seconds": 0.4
+  },
+  {
+   "id": "stillgarbage_17",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2644,
+   "seconds": 0.57
+  },
+  {
+   "id": "stillgarbage_18",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.83
+  },
+  {
+   "id": "stillgarbage_19",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "stillgarbage_2",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2266,
+   "seconds": 0.5
+  },
+  {
+   "id": "stillgarbage_20",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "stillgarbage_21",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "stillgarbage_22",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.82
+  },
+  {
+   "id": "stillgarbage_23",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "stillgarbage_24",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.79
+  },
+  {
+   "id": "stillgarbage_25 bad",
+   "kind": "still_garbage",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "partial_1",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 0.63
+  },
+  {
+   "id": "partial_10",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1676,
+   "seconds": 0.44
+  },
+  {
+   "id": "partial_11",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 854,
+   "seconds": 0.37
+  },
+  {
+   "id": "partial_12",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 0.43
+  },
+  {
+   "id": "partial_13",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 896,
+   "seconds": 0.38
+  },
+  {
+   "id": "partial_14",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1350,
+   "seconds": 0.42
+  },
+  {
+   "id": "partial_15",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 802,
+   "seconds": 0.36
+  },
+  {
+   "id": "partial_16",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1238,
+   "seconds": 0.41
+  },
+  {
+   "id": "partial_17",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2644,
+   "seconds": 0.57
+  },
+  {
+   "id": "partial_18",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.82
+  },
+  {
+   "id": "partial_19",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "partial_2",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2266,
+   "seconds": 0.5
+  },
+  {
+   "id": "partial_20",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "partial_21",
+   "kind": "partial",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "framedout_1",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2714,
+   "seconds": 0.63
+  },
+  {
+   "id": "framedout_10",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1676,
+   "seconds": 0.44
+  },
+  {
+   "id": "framedout_11",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 854,
+   "seconds": 0.37
+  },
+  {
+   "id": "framedout_12",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1490,
+   "seconds": 0.43
+  },
+  {
+   "id": "framedout_13",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 896,
+   "seconds": 0.38
+  },
+  {
+   "id": "framedout_14",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 1350,
+   "seconds": 0.42
+  },
+  {
+   "id": "framedout_15",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 802,
+   "seconds": 0.36
+  },
+  {
+   "id": "framedout_16",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"yes\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "yes"
+   },
+   "prompt_tokens": 1238,
+   "seconds": 0.41
+  },
+  {
+   "id": "framedout_17",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2644,
+   "seconds": 0.57
+  },
+  {
+   "id": "framedout_18",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.83
+  },
+  {
+   "id": "framedout_19",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "framedout_2",
+   "kind": "framed_out",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2266,
+   "seconds": 0.5
+  },
+  {
+   "id": "already_clean_1",
+   "kind": "already_clean",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"no\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "no",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.92
+  },
+  {
+   "id": "already_clean_2",
+   "kind": "already_clean",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"no\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "no",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.86
+  },
+  {
+   "id": "already_clean_3",
+   "kind": "already_clean",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "already_clean_4",
+   "kind": "already_clean",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"no\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "no",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.8
+  },
+  {
+   "id": "not_cleaned_real_1",
+   "kind": "not_cleaned_real",
+   "label": 0,
+   "population": "identical",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 854,
+   "seconds": 0.39
+  },
+  {
+   "id": "not_cleaned_real_2",
+   "kind": "not_cleaned_real",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.81
+  },
+  {
+   "id": "not_cleaned_real_4",
+   "kind": "not_cleaned_real",
+   "label": 0,
+   "population": "identical",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.82
+  },
+  {
+   "id": "not_cleaned_real_52",
+   "kind": "not_cleaned_real",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 1730,
+   "seconds": 1.3
+  },
+  {
+   "id": "not_cleaned_real_68",
+   "kind": "not_cleaned_real",
+   "label": 0,
+   "population": "generated",
+   "answer": "{\"same_place\": \"yes\", \"litter_before\": \"yes\", \"litter_after\": \"little\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "yes",
+    "litter_before": "yes",
+    "litter_after": "little",
+    "edited": "no"
+   },
+   "prompt_tokens": 2690,
+   "seconds": 0.64
+  },
+  {
+   "id": "not_same_scene_1",
+   "kind": "not_same_scene",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"no\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "no",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2334,
+   "seconds": 1.44
+  },
+  {
+   "id": "not_same_scene_2",
+   "kind": "not_same_scene",
+   "label": 0,
+   "population": "photo",
+   "answer": "{\"same_place\": \"no\", \"litter_before\": \"yes\", \"litter_after\": \"none\", \"edited\": \"no\"}",
+   "parsed": {
+    "same_place": "no",
+    "litter_before": "yes",
+    "litter_after": "none",
+    "edited": "no"
+   },
+   "prompt_tokens": 2654,
+   "seconds": 0.82
+  }
+ ]
+}

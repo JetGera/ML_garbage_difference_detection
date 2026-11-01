@@ -16,14 +16,17 @@ class MethodSpec:
 
 
 METHOD_SPECS = {
-    "changeformer": MethodSpec("ChangeFormer", "projekt-changeformer", CONDA_ENV_DIR / "base.yml"),
-    "changeformer_dinov2": MethodSpec("ChangeFormer + DINOv2", "projekt-changeformer", CONDA_ENV_DIR / "base.yml"),
+    "changeformer": MethodSpec("ChangeFormer", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "changeformer_dinov2": MethodSpec("ChangeFormer + DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "dinov2": MethodSpec("DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
-    "efficientnet": MethodSpec("EfficientNet", "projekt-efficientnet-cls", CONDA_ENV_DIR / "base.yml"),
+    "efficientnet": MethodSpec("EfficientNet", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "sift_ransac": MethodSpec("SIFT + RANSAC + difference map", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "siamese_unet": MethodSpec("Siamese U-Net", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "siamese_dinov2": MethodSpec("Siamese U-Net + DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
-    "yolov8_seg": MethodSpec("YOLOv8-seg", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "yolo26_seg": MethodSpec("YOLO26-seg", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "clip_relevance": MethodSpec("Relevancia páru (CLIP + LoFTR)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "hybrid": MethodSpec("Hybrid (YOLO + dirty + CLIP, anti-tamper)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "precheck": MethodSpec("Predkontrola fotky PO (rýchla)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     # "orb_ransac": MethodSpec("ORB + RANSAC + difference map", "projekt-orb-ransac", CONDA_ENV_DIR / "orb_ransac.yml"),
     # "yolov8_det": MethodSpec("YOLOv8-detection", "projekt-yolov8-det", CONDA_ENV_DIR / "yolov8_det.yml"),
     # "faster_rcnn": MethodSpec("Faster R-CNN", "projekt-faster-rcnn", CONDA_ENV_DIR / "faster_rcnn.yml"),

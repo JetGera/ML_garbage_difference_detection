@@ -1,0 +1,73 @@
+{
+  "full": {
+    "recall": 0.796875,
+    "spec": 0.9830508474576272,
+    "balanced": 0.8899629237288136
+  },
+  "w_yolo_area": {
+    "recall": 0.703125,
+    "spec": 1.0,
+    "balanced": 0.8515625,
+    "flips": 7
+  },
+  "w_dirty": {
+    "recall": 0.640625,
+    "spec": 1.0,
+    "balanced": 0.8203125,
+    "flips": 11
+  },
+  "w_clip": {
+    "recall": 0.796875,
+    "spec": 0.9830508474576272,
+    "balanced": 0.8899629237288136,
+    "flips": 0
+  },
+  "w_yolo_area__renorm": {
+    "recall": 0.75,
+    "spec": 1.0,
+    "balanced": 0.875,
+    "flips": 4
+  },
+  "w_dirty__renorm": {
+    "recall": 0.78125,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8736758474576272,
+    "flips": 2
+  },
+  "w_clip__renorm": {
+    "recall": 0.796875,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8814883474576272,
+    "flips": 1
+  },
+  "without evidence gate": {
+    "recall": 0.84375,
+    "spec": 0.9830508474576272,
+    "balanced": 0.9134004237288136,
+    "flips": 3
+  },
+  "without confidence ramp": {
+    "recall": 0.796875,
+    "spec": 0.9830508474576272,
+    "balanced": 0.8899629237288136,
+    "flips": 0
+  },
+  "without field-of-view gate": {
+    "recall": 0.84375,
+    "spec": 0.864406779661017,
+    "balanced": 0.8540783898305084,
+    "flips": 10
+  },
+  "without same-location gate": {
+    "recall": 0.8125,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8893008474576272,
+    "flips": 2
+  },
+  "without anti-tamper veto": {
+    "recall": 0.796875,
+    "spec": 0.9152542372881356,
+    "balanced": 0.8560646186440678,
+    "flips": 4
+  }
+}

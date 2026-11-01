@@ -1,0 +1,73 @@
+{
+  "full": {
+    "recall": 0.703125,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8346133474576272
+  },
+  "w_yolo_area": {
+    "recall": 0.265625,
+    "spec": 0.9661016949152542,
+    "balanced": 0.6158633474576272,
+    "flips": 28
+  },
+  "w_dirty": {
+    "recall": 0.609375,
+    "spec": 1.0,
+    "balanced": 0.8046875,
+    "flips": 8
+  },
+  "w_clip": {
+    "recall": 0.671875,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8189883474576272,
+    "flips": 2
+  },
+  "w_yolo_area__renorm": {
+    "recall": 0.359375,
+    "spec": 0.9661016949152542,
+    "balanced": 0.6627383474576272,
+    "flips": 22
+  },
+  "w_dirty__renorm": {
+    "recall": 0.75,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8580508474576272,
+    "flips": 7
+  },
+  "w_clip__renorm": {
+    "recall": 0.71875,
+    "spec": 0.9322033898305084,
+    "balanced": 0.8254766949152542,
+    "flips": 5
+  },
+  "without evidence gate": {
+    "recall": 0.734375,
+    "spec": 0.9491525423728814,
+    "balanced": 0.8417637711864407,
+    "flips": 3
+  },
+  "without confidence ramp": {
+    "recall": 0.703125,
+    "spec": 0.9661016949152542,
+    "balanced": 0.8346133474576272,
+    "flips": 0
+  },
+  "without field-of-view gate": {
+    "recall": 0.75,
+    "spec": 0.864406779661017,
+    "balanced": 0.8072033898305084,
+    "flips": 9
+  },
+  "without same-location gate": {
+    "recall": 0.71875,
+    "spec": 0.9491525423728814,
+    "balanced": 0.8339512711864407,
+    "flips": 2
+  },
+  "without anti-tamper veto": {
+    "recall": 0.703125,
+    "spec": 0.8813559322033898,
+    "balanced": 0.7922404661016949,
+    "flips": 5
+  }
+}

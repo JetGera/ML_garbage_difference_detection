@@ -193,7 +193,7 @@ class SiameseUnetCdRunner:
         self.force_cpu = bool(force_cpu)
         self.input_size = int(input_size or SIAMESE_UNET_CD_CONFIG["input_size"])
         self.threshold = float(threshold or SIAMESE_UNET_CD_CONFIG["threshold"])
-        self.weights_path = Path(weights_path) if weights_path is not None else None
+        self.weights_path = self._resolve_weights_path(weights_path)
         self._models: dict[int, Any] = {}
         self._model_sources: dict[int, str] = {}
 
@@ -413,6 +413,20 @@ class SiameseUnetCdRunner:
         pad = torch.zeros((int(weight.shape[0]), input_channels - in_ch, int(weight.shape[2]), int(weight.shape[3])), dtype=weight.dtype)
         state_dict[conv_key] = torch.cat([weight, pad], dim=1)
         return state_dict
+
+    def _resolve_weights_path(self, weights_path: str | Path | None) -> Path | None:
+        """Explicit argument > env override > checkpoint discovery.
+
+        Тот же порядок, что у changeformer (CHANGEFORMER_WEIGHTS) и yolo26_seg
+        (YOLO26_SEG_WEIGHTS). Нужен, чтобы сравнивать чекпоинты одним протоколом
+        `eval_cv` без правки файлов на кластере.
+        """
+        if weights_path is not None:
+            return Path(weights_path)
+        env_value = os.environ.get("SIAMESE_UNET_WEIGHTS")
+        if env_value:
+            return Path(env_value)
+        return None
 
     def _discover_latest_training_checkpoint(self) -> Path | None:
         weights_root = Path(__file__).resolve().parent.parent.parent / "weights"

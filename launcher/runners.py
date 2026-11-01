@@ -23,14 +23,17 @@ class MethodSpec:
 
 
 METHOD_SPECS = {
-    "changeformer": MethodSpec("ChangeFormer", "projekt-changeformer", CONDA_ENV_DIR / "base.yml"),
-    "changeformer_dinov2": MethodSpec("ChangeFormer + DINOv2", "projekt-changeformer", CONDA_ENV_DIR / "base.yml"),
+    "changeformer": MethodSpec("ChangeFormer", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "changeformer_dinov2": MethodSpec("ChangeFormer + DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "dinov2": MethodSpec("DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "efficientnet": MethodSpec("EfficientNet", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "sift_ransac": MethodSpec("SIFT + RANSAC + difference map", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "siamese_unet": MethodSpec("Siamese U-Net", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     "siamese_dinov2": MethodSpec("Siamese U-Net + DINOv2", "projekt-base", CONDA_ENV_DIR / "base.yml"),
-    "yolov8_seg": MethodSpec("YOLOv8-seg", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "yolo26_seg": MethodSpec("YOLO26-seg", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "clip_relevance": MethodSpec("Relevancia páru (CLIP + LoFTR)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "hybrid": MethodSpec("Hybrid (YOLO + dirty + CLIP, anti-tamper)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
+    "precheck": MethodSpec("Predkontrola fotky PO (rýchla)", "projekt-base", CONDA_ENV_DIR / "base.yml"),
     # "orb_ransac": MethodSpec("ORB + RANSAC + difference map", "projekt-orb-ransac", CONDA_ENV_DIR / "orb_ransac.yml"),
     # "yolov8_det": MethodSpec("YOLOv8-detection", "projekt-yolov8-det", CONDA_ENV_DIR / "yolov8_det.yml"),
     # "faster_rcnn": MethodSpec("Faster R-CNN", "projekt-faster-rcnn", CONDA_ENV_DIR / "faster_rcnn.yml"),
@@ -165,22 +168,22 @@ def create_runner(method_id: str, **kwargs: Any) -> AlgorithmRunner:
 
         return SiftRansacRunner(method_id)
 
-    if method_id == "yolov8_seg":
+    if method_id == "yolo26_seg":
         try:
-            from .method_scripts.yolov8_seg import YoloV8SegRunner
+            from .method_scripts.yolo26_seg import Yolo26SegRunner
         except ImportError as exc:
             is_relative_import_context_error = "attempted relative import" in str(exc)
             missing_target_module = getattr(exc, "name", None) in {
-                "yolov8_seg",
-                "launcher.yolov8_seg",
-                "method_scripts.yolov8_seg",
-                "launcher.method_scripts.yolov8_seg",
+                "yolo26_seg",
+                "launcher.yolo26_seg",
+                "method_scripts.yolo26_seg",
+                "launcher.method_scripts.yolo26_seg",
             }
             if not (is_relative_import_context_error or missing_target_module):
                 raise
-            from method_scripts.yolov8_seg import YoloV8SegRunner
+            from method_scripts.yolo26_seg import Yolo26SegRunner
 
-        return YoloV8SegRunner(method_id, **kwargs)
+        return Yolo26SegRunner(method_id, **kwargs)
 
     if method_id == "efficientnet":
         weights_path = _resolve_latest_efficientnet_checkpoint()
@@ -286,6 +289,52 @@ def create_runner(method_id: str, **kwargs: Any) -> AlgorithmRunner:
             from method_scripts.siamese_dinov2_cd import SiameseDinoV2Runner
 
         return SiameseDinoV2Runner(method_id, **kwargs)
+
+    if method_id == "precheck":
+        try:
+            from .method_scripts.precheck_method import PrecheckRunner
+        except ImportError as exc:
+            is_relative_import_context_error = "attempted relative import" in str(exc)
+            missing_target_module = getattr(exc, "name", None) in {
+                "precheck_method", "launcher.precheck_method",
+                "method_scripts.precheck_method", "launcher.method_scripts.precheck_method",
+            }
+            if not (is_relative_import_context_error or missing_target_module):
+                raise
+            from method_scripts.precheck_method import PrecheckRunner
+
+        return PrecheckRunner(method_id, **kwargs)
+
+    if method_id == "hybrid":
+        try:
+            from .method_scripts.hybrid import HybridRunner
+        except ImportError as exc:
+            is_relative_import_context_error = "attempted relative import" in str(exc)
+            missing_target_module = getattr(exc, "name", None) in {
+                "hybrid", "launcher.hybrid", "method_scripts.hybrid", "launcher.method_scripts.hybrid",
+            }
+            if not (is_relative_import_context_error or missing_target_module):
+                raise
+            from method_scripts.hybrid import HybridRunner
+
+        return HybridRunner(method_id, **kwargs)
+
+    if method_id == "clip_relevance":
+        try:
+            from .method_scripts.clip_relevance import ClipRelevanceRunner
+        except ImportError as exc:
+            is_relative_import_context_error = "attempted relative import" in str(exc)
+            missing_target_module = getattr(exc, "name", None) in {
+                "clip_relevance",
+                "launcher.clip_relevance",
+                "method_scripts.clip_relevance",
+                "launcher.method_scripts.clip_relevance",
+            }
+            if not (is_relative_import_context_error or missing_target_module):
+                raise
+            from method_scripts.clip_relevance import ClipRelevanceRunner
+
+        return ClipRelevanceRunner(method_id, **kwargs)
 
     if method_id == "orb_ransac":
         return DifferenceMapRunner(method_id)
