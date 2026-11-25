@@ -270,6 +270,9 @@ class Yolo26SegRunner:
         # The image is passed so postprocessing can judge instance texture, not
         # just geometry (large flat blobs of grass/asphalt are not litter).
         result = postprocessor.run(result, image.shape[:2], image=image)
+        if os.environ.get("YOLO26_SAM_UNION"):  # experiment P48, predvolene vypnuté
+            from .sam_refine import maybe_union
+            result = maybe_union(result, image, device)
         return result, elapsed_ms, tile_count
 
     def _upscale_scale(self, image: np.ndarray, cfg: dict) -> tuple[np.ndarray, float]:

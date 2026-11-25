@@ -20,6 +20,9 @@ class PairAnalysisResponse(BaseModel):
     #: Podiel záberu „pred“, ktorý pokrýval odstránený odpad (0–1). Spolu s počtom
     #: odstránených objektov z neho backend počíta body podľa množstva (cleanupPoints.js).
     removed_area_ratio: float | None = Field(default=None, alias="removedAreaRatio")
+    #: Odstránené kusy vážené typom (drobný 0,25, ostatné 1; api/litter_types.py). None, keď
+    #: klasifikátor typu nie je k dispozícii — backend potom ráta s removedTrashObjects.
+    removed_trash_weight: float | None = Field(default=None, alias="removedTrashWeight")
     reasons: list[str]
     preview_base64: str | None = Field(default=None, alias="previewBase64")
     method_id: str = Field(alias="methodId")

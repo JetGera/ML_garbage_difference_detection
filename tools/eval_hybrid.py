@@ -323,6 +323,7 @@ def _clamp01(x: float) -> float:
 
 
 def extract_signals(items: list[dict]) -> list[dict]:
+    os.environ.setdefault("LAUNCHER_PREVIEWS", "0")  # z výsledkov sa čítajú len metriky
     from launcher.runners import create_runner
     from launcher.scene_match import SceneMatcher
     from launcher.relevance import RelevanceGate

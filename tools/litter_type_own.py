@@ -99,6 +99,8 @@ def main() -> None:
             seen_before.add(pair["before_path"])
             image, masks = detect(pair["before_path"])
             gt = cv2.imread(pair["ground_truth_mask_path"], cv2.IMREAD_GRAYSCALE)
+            if gt.ndim == 3:  # ultralytics podstrkáva cv2.imread, ktorý vracia vždy tri rozmery
+                gt = gt[..., 0]
             if gt.shape[:2] != image.shape[:2]:
                 gt = cv2.resize(gt, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_NEAREST)
             gt = gt > 0

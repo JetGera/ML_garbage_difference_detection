@@ -319,7 +319,18 @@ async def analyze_pair(
 
         runner = get_runner()
         result = runner.analyze(before_path, after_path)
-        return build_pair_verdict(result, config, pair_index=pair_index)
+        verdict = build_pair_verdict(result, config, pair_index=pair_index)
+        masks = (result.artifacts or {}).get("before_masks")
+        if masks is not None and verdict.removed_trash_objects is not None:
+            from .litter_types import removed_weight
+
+            weighted = removed_weight(
+                before_path, masks, int(verdict.removed_trash_objects),
+                int(result.metrics.get("before_instance_count", 0)),
+            )
+            if weighted is not None:
+                verdict.removed_trash_weight = weighted["weight"]
+        return verdict
     except HTTPException:
         raise
     except Exception as exc:
@@ -365,6 +376,57 @@ async def anonymize(image: UploadFile = File(...), plates: str | None = Form(Non
             "height": int(result.image.shape[0]),
             "elapsedMs": round((time.perf_counter() - started) * 1000),
             **result.info(),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+@lru_cache(maxsize=1)
+def get_copy_descriptor():
+    from launcher.copy_descriptor import CopyDescriptor
+
+    config = get_config()
+    return CopyDescriptor(device="cpu" if config.force_cpu else config.device)
+
+
+@app.post("/api/v1/copy-descriptor")
+async def copy_descriptor(images: list[UploadFile] = File(...)) -> dict:
+    """Deskriptory SSCD na hľadanie upravených kópií (launcher/copy_descriptor.py).
+
+    Poradie výstupu zodpovedá poradiu súborov `images`. Server ich porovnáva s fotografiami
+    uložených upratovaní; bez váh odpovie 503 a server sa spolieha iba na dHash.
+    """
+    import time
+
+    from launcher.copy_descriptor import DIM, MODEL_NAME
+
+    if not images or len(images) > 16:
+        raise HTTPException(status_code=422, detail="Očakáva sa 1 až 16 fotografií.")
+    try:
+        describer = get_copy_descriptor()
+    except FileNotFoundError as exc:
+        get_copy_descriptor.cache_clear()
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    temp_dir = Path(tempfile.mkdtemp(prefix="ai-copydesc-"))
+    try:
+        started = time.perf_counter()
+        descriptors = []
+        for index, upload in enumerate(images):
+            path = temp_dir / f"image{index}{_suffix_for_upload(upload)}"
+            await _save_upload(upload, path)
+            try:
+                descriptors.append(describer.describe_file(path))
+            except (OSError, ValueError) as exc:
+                raise HTTPException(status_code=422, detail=f"Fotografia {index}: {exc}") from exc
+        return {
+            "model": MODEL_NAME,
+            "dim": DIM,
+            "descriptors": descriptors,
+            "elapsedMs": round((time.perf_counter() - started) * 1000),
         }
     except HTTPException:
         raise

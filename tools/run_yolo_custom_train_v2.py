@@ -50,6 +50,48 @@ def nan_guard(trainer) -> None:
         trainer.stop = True
 
 
+class BnRepair:
+    """YOLO_NAN_GUARD=repair (P51): po každej dávke skontroluje buffery BatchNorm modelu aj EMA.
+
+    Ak sú NaN/Inf, obnoví ich z poslednej zdravej kópie bufferov EMA (zo začiatku dávky) — v modeli
+    aj v EMA. Váhy sa nemenia (tie ostávajú konečné, GradScaler krok s pretečením preskočí), takže
+    jedna zlá dávka už neotrávi všetky ďalšie validácie. Kópia sú len buffery (pár MB), nie váhy.
+    """
+
+    def __init__(self) -> None:
+        self.snapshot: dict[str, torch.Tensor] | None = None
+        self.repairs = 0
+
+    @staticmethod
+    def _buffers(module: torch.nn.Module) -> dict[str, torch.Tensor]:
+        return {n: b for n, b in module.named_buffers() if b.is_floating_point()}
+
+    def __call__(self, trainer) -> None:
+        ema = getattr(trainer, "ema", None)
+        if ema is None or ema.ema is None:
+            return
+        model = trainer.model.module if hasattr(trainer.model, "module") else trainer.model
+        ebuf, mbuf = self._buffers(ema.ema), self._buffers(model)
+        bad = [n for n in ebuf if not torch.isfinite(ebuf[n]).all()]
+        bad += [n for n in mbuf if n not in bad and not torch.isfinite(mbuf[n]).all()]
+        if bad and self.snapshot is not None:
+            for n in bad:
+                if n not in self.snapshot:
+                    continue
+                # buffery EMA sú po validácii „inference tensors“ — in-place zápis len v inference_mode
+                with torch.inference_mode():
+                    ebuf[n].copy_(self.snapshot[n])
+                if n in mbuf:
+                    with torch.no_grad():
+                        mbuf[n].copy_(self.snapshot[n])
+            self.repairs += 1
+            print(f"NAN_GUARD: epocha {trainer.epoch + 1}: obnovených {len(bad)} bufferov BN "
+                  f"(oprava č. {self.repairs})", flush=True)
+            return
+        if not bad:
+            self.snapshot = {n: b.detach().clone() for n, b in ebuf.items()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -98,6 +140,7 @@ def main() -> None:
     parser.add_argument("--perspective", type=float, default=0.0)
     parser.add_argument("--flipud", type=float, default=0.0)
     parser.add_argument("--shear", type=float, default=0.0)
+    parser.add_argument("--no-amp", action="store_true", help="Tréning v FP32 (P51: bez pretečenia AMP).")
     args = parser.parse_args()
 
     if not args.data.exists():
@@ -111,6 +154,8 @@ def main() -> None:
         # --model задаёт архитектуру другого размера (m/l/x); --weights остаётся чекпоинтом
         model = YOLO(str(args.model if args.model else args.weights))
         model.add_callback("on_fit_epoch_end", nan_guard)
+        if os.environ.get("YOLO_NAN_GUARD", "").lower() == "repair":
+            model.add_callback("on_train_batch_end", BnRepair())
         try:
             model.train(
                 data=str(args.data),
@@ -118,7 +163,7 @@ def main() -> None:
                 imgsz=args.imgsz,
                 batch=batch,
                 device=args.device,
-                amp=True,
+                amp=not args.no_amp,
                 project=str(project_dir),
                 name=args.name,
                 exist_ok=True,

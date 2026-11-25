@@ -29,12 +29,12 @@ except Exception:
 try:
     from ..core import AnalysisResult
     from ..methods import get_method_spec
-    from ..utils.io_utils import pair_folder_name, save_artifact_images
+    from ..utils.io_utils import pair_folder_name, previews_enabled, write_preview
     from ..utils.viz_utils import annotate_panel, compose_panel_grid
 except ImportError:
     from core import AnalysisResult
     from methods import get_method_spec
-    from utils.io_utils import pair_folder_name, save_artifact_images
+    from utils.io_utils import pair_folder_name, previews_enabled, write_preview
     from utils.viz_utils import annotate_panel, compose_panel_grid
 
 
@@ -118,6 +118,7 @@ EFFICIENTNET_CLS_CONFIG = {
 
 
 class EfficientNetClsRunner:
+    save_previews = True  # hybrid vypína: z EfficientNet berie len metriky
     def __init__(
         self,
         method_id: str,
@@ -182,25 +183,20 @@ class EfficientNetClsRunner:
             before_pred = self._predict_heuristic_with_crops(before_img)
             after_pred = self._predict_heuristic_with_crops(after_img)
 
-        diff_preview = self._build_diff_preview(before_img, after_img)
-        before_overlay = self._build_score_overlay(before_img, before_pred, title="Before")
-        after_overlay = self._build_score_overlay(after_img, after_pred, title="After")
-        preview = self._compose_preview(before_img, after_img, before_overlay, after_overlay, diff_preview)
+        # Jeden súhrnný náhľad (pred, po, prekrytie skóre, rozdiel) namiesto štyroch PNG v plnom rozlíšení.
+        artifacts: dict[str, Path] = {}
+        if self.save_previews and previews_enabled():
+            diff_preview = self._build_diff_preview(before_img, after_img)
+            before_overlay = self._build_score_overlay(before_img, before_pred, title="Before")
+            after_overlay = self._build_score_overlay(after_img, after_pred, title="After")
+            preview = self._compose_preview(before_img, after_img, before_overlay, after_overlay, diff_preview)
 
-        results_root = Path(__file__).resolve().parent.parent.parent / "results"
-        safe_stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        folder_name = pair_folder_name(before, after)
-        output_dir = results_root / self.method_id / f"{safe_stamp}__{folder_name}"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        artifacts = save_artifact_images(
-            output_dir,
-            {
-                "before_overlay": before_overlay,
-                "after_overlay": after_overlay,
-                "difference_heatmap": diff_preview,
-                "preview": preview,
-            },
-        )
+            results_root = Path(__file__).resolve().parent.parent.parent / "results"
+            safe_stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            folder_name = pair_folder_name(before, after)
+            output_dir = results_root / self.method_id / f"{safe_stamp}__{folder_name}"
+            output_dir.mkdir(parents=True, exist_ok=True)
+            artifacts["preview"] = write_preview(output_dir / "preview", preview)
 
         cleanup_delta = float(before_pred["dirty_prob"] - after_pred["dirty_prob"])
         cleanup_score = float(np.clip(cleanup_delta, 0.0, 1.0))
@@ -269,7 +265,7 @@ class EfficientNetClsRunner:
             before_path=before,
             after_path=after,
             preview_text=preview_text,
-            preview_image_path=artifacts["preview"],
+            preview_image_path=artifacts.get("preview"),
             artifacts=artifacts,
         )
 

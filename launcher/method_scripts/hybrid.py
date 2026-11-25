@@ -68,6 +68,7 @@ class HybridRunner:
             from runners import create_runner
         self._yolo = create_runner("yolo26_seg", device=self.device, force_cpu=self.force_cpu)
         self._eff = create_runner("efficientnet", device=self.device, force_cpu=self.force_cpu)
+        self._eff.save_previews = False  # hybrid berie z EfficientNet len metriky
         # Shared with the API gates and the precheck method — one CLIP/LoFTR
         # per process instead of one per consumer.
         self._matcher = get_scene_matcher(device=self.device)

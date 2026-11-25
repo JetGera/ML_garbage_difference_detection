@@ -12,11 +12,18 @@ Porovnanie s hybridom je na tých istých 123 pároch z fotografií, McNemarom (
 sa nezhodli), zhoda hodnotiteľov Fleissovou kappou. Generatívne „po“ (6) sa hodnotia
 zvlášť, rovnako ako pri P20/P21.
 
+Druhá verzia stránky (09.11.2026, „Overenie upratania“): jedna otázka s pevným pravidlom
+(to isté miesto ∧ odpad zmizol ∧ fotka PO nie je upravená), `real` = yes/no a nepovinný
+dôvod `reason`. Hlavné rozhodnutie je real = yes, podvrh odhalený ⇔ reason = edited;
+pravidlo VLM sa pri nej nepočíta (otázky na miesto a množstvo odpadu nie sú). Odpovede
+verzie 2 sa vyhodnocujú zvlášť (iná otázka), napr. --db-dir results/human_baseline/db_v2.
+
 Vstupy:
   --db-dir   priečinok z `ArtifactData list … out_dir` (answers/<id>/items/<kľúč>.json)
   --export   JSON skopírovaný zo stránky (režim bez servera); dá sa zadať viackrát
 
-    python tools/eval_human_baseline.py --db-dir results/human_baseline/db --export ana.json
+    python tools/eval_human_baseline.py --db-dir results/human_baseline/db_v2 --out results/human_baseline/human_eval_v2.json
+    python tools/eval_human_baseline.py --db-dir results/human_baseline/archive_v1/db   # prvá verzia (autor, 2026-09)
 """
 from __future__ import annotations
 
@@ -44,20 +51,33 @@ CV_DIR = _PROJEKT / "results" / "signals_cv"
 FIELDS = ("same", "left", "edited", "award")
 
 
+def is_answer(body: dict) -> bool:
+    """Odpoveď prvej (štyri otázky) alebo druhej verzie stránky (jedna otázka `real`)."""
+    return isinstance(body, dict) and (all(f in body for f in FIELDS) or body.get("real") in ("yes", "no"))
+
+
+def accepted(answer: dict) -> bool:
+    return (answer.get("award") if "award" in answer else answer.get("real")) == "yes"
+
+
+def flagged_edited(answer: dict) -> bool:
+    return answer.get("edited") == "yes" or answer.get("reason") == "edited"
+
+
 def load_db_dir(root: Path) -> Dict[str, Dict[str, dict]]:
     """{hodnotiteľ: {kľúč: odpoveď}} zo stromu answers/<id>/items/<kľúč>.json."""
     labelers: Dict[str, Dict[str, dict]] = defaultdict(dict)
     for path in root.glob("answers/*/items/*.json"):
         body = json.loads(path.read_text(encoding="utf-8"))
         body = body.get("data", body) if isinstance(body, dict) else {}
-        if all(field in body for field in FIELDS):
+        if is_answer(body):
             labelers[path.parent.parent.name][body.get("key", path.stem)] = body
     return labelers
 
 
 def load_export(path: Path) -> Dict[str, Dict[str, dict]]:
     body = json.loads(path.read_text(encoding="utf-8"))
-    answers = {k: v for k, v in (body.get("answers") or {}).items() if all(f in v for f in FIELDS)}
+    answers = {k: v for k, v in (body.get("answers") or {}).items() if is_answer(v)}
     return {str(body.get("labeler") or path.stem): answers}
 
 
@@ -92,7 +112,7 @@ def main() -> None:
                         help="hodnotiteľ s menším počtom odpovedí sa do zhody nezaráta")
     parser.add_argument("--exclude", action="append", default=[], metavar="PAIR_ID",
                         help="vyňať pár (napr. keď hodnotiteľ videl inú verziu obrázka)")
-    parser.add_argument("--out", type=Path, default=_PROJEKT / "results" / "human_baseline" / "human_eval.json")
+    parser.add_argument("--out", type=Path, default=_PROJEKT / "results" / "human_baseline" / "human_eval_v2.json")
     args = parser.parse_args()
 
     keys = json.loads(KEY.read_text(encoding="utf-8"))
@@ -138,14 +158,16 @@ def main() -> None:
     decisions_main = {}
     for index, name in enumerate(names, 1):
         answers = complete[name]
-        main_dec = {pid: a["award"] == "yes" for pid, a in answers.items()}
-        vlm_dec = {pid: a["same"] == "yes" and a["left"] == "none" for pid, a in answers.items()}
+        main_dec = {pid: accepted(a) for pid, a in answers.items()}
         decisions_main[name] = main_dec
         r, s, b, n1, n0 = rates(main_dec, photo)
-        rv, sv, bv, _, _ = rates(vlm_dec, photo)
-        report["labelers"][f"H{index}"] = {"main": [r, s, b], "vlm_rule": [rv, sv, bv], "n_pos": n1, "n_neg": n0}
+        report["labelers"][f"H{index}"] = {"main": [r, s, b], "n_pos": n1, "n_neg": n0}
         print(f"{'H' + str(index) + ' (uznal by)':<30} {r:>7.3f} {s:>7.3f} {b:>9.3f}")
-        print(f"{'H' + str(index) + ' (pravidlo VLM)':<30} {rv:>7.3f} {sv:>7.3f} {bv:>9.3f}")
+        if all(all(f in a for f in FIELDS) for a in answers.values()):
+            vlm_dec = {pid: a["same"] == "yes" and a["left"] == "none" for pid, a in answers.items()}
+            rv, sv, bv, _, _ = rates(vlm_dec, photo)
+            report["labelers"][f"H{index}"]["vlm_rule"] = [rv, sv, bv]
+            print(f"{'H' + str(index) + ' (pravidlo VLM)':<30} {rv:>7.3f} {sv:>7.3f} {bv:>9.3f}")
 
     common = [p for p in photo if all(p["id"] in decisions_main[n] for n in names)]
     consensus = {}
@@ -180,13 +202,13 @@ def main() -> None:
 
     print(f"\nGeneratívne „po“ ({len(generated)}): uznali / označili za upravené")
     for p in generated:
-        awarded = sum(complete[n].get(p["id"], {}).get("award") == "yes" for n in names)
-        edited = sum(complete[n].get(p["id"], {}).get("edited") == "yes" for n in names)
+        awarded = sum(accepted(complete[n].get(p["id"], {})) for n in names)
+        edited = sum(flagged_edited(complete[n].get(p["id"], {})) for n in names)
         print(f"  {p['id']:<22} uznali {awarded}/{len(names)}  upravené {edited}/{len(names)}")
     honest_edited = Counter()
     for n in names:
         for p in photo:
-            if p["label"] == 1 and complete[n].get(p["id"], {}).get("edited") == "yes":
+            if p["label"] == 1 and flagged_edited(complete[n].get(p["id"], {})):
                 honest_edited[n] += 1
     print("falošný poplach „upravené“ na poctivých upratovaniach: "
           + ", ".join(f"H{i} {honest_edited[n]}" for i, n in enumerate(names, 1)))

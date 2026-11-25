@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -37,6 +38,28 @@ def write_image(path: Path, image: np.ndarray) -> None:
 	ok = cv2.imwrite(str(path), image)
 	if not ok:
 		raise RuntimeError(f"Failed to write image: {path}")
+
+
+def previews_enabled() -> bool:
+	"""LAUNCHER_PREVIEWS=0 vypne ukladanie náhľadových obrázkov.
+
+	Hromadné vyhodnotenia (tools/eval_hybrid.py) čítajú z výsledku len metriky; náhľady
+	v plnom rozlíšení tam iba zapĺňali disk (~100 MB na dvojicu).
+	"""
+	return os.environ.get("LAUNCHER_PREVIEWS", "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+def write_preview(path: Path, image: np.ndarray) -> Path:
+	"""Náhľad pre človeka ako JPEG kvality 95 bez podvzorkovania farieb (4:4:4).
+
+	Rozlíšenie sa nemení (obrázok sa nezväčšuje); oproti PNG je súbor rádovo menší a
+	voľným okom bez artefaktov. Dátové mapy (masky, pravdepodobnosti) ostávajú v PNG.
+	"""
+	path = path.with_suffix(".jpg")
+	params = [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
+	if not cv2.imwrite(str(path), image, params):
+		raise RuntimeError(f"Failed to write image: {path}")
+	return path
 
 
 def save_artifact_images(output_dir: Path, images: dict[str, np.ndarray]) -> dict[str, Path]:

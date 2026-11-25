@@ -266,7 +266,15 @@ def fuse(sig: dict, cfg: dict | None = None) -> FusionResult:
                           "kópia inej časti tej istej fotografie.")
 
     score = _clamp01(score)
-    if score >= float(c["tau_cleaned"]):
+    # A vetoed pair is always "not cleaned". The ×0.15 alone kept a loophole: a raw
+    # score ≥ 0.834 would still land in "partially cleaned" (0.125 ≤ s < 0.265) and
+    # earn 40–70 quality points for a suspected manipulation. Over all 32 529 cached
+    # evaluations (938 vetoed) no vetoed pair ever ended above "not cleaned", so
+    # published verdicts are unchanged (AI/experiments.md, 08.11.2026). The reduced
+    # score is kept for the conformal/ablation tools, which work with scores.
+    if suspected:
+        verdict = "not_cleaned"
+    elif score >= float(c["tau_cleaned"]):
         verdict = "cleaned"
     elif score >= float(c["tau_partial"]):
         verdict = "partially_cleaned"

@@ -31,12 +31,12 @@ except Exception as exc:
 try:
     from ..core import AnalysisResult
     from ..methods import get_method_spec
-    from ..utils.io_utils import pair_folder_name, write_image
+    from ..utils.io_utils import pair_folder_name, previews_enabled, write_image, write_preview
     from ..utils.viz_utils import annotate_panel, resize_if_too_large
 except ImportError:
     from core import AnalysisResult
     from methods import get_method_spec
-    from utils.io_utils import pair_folder_name, write_image
+    from utils.io_utils import pair_folder_name, previews_enabled, write_image, write_preview
     from utils.viz_utils import annotate_panel, resize_if_too_large
 
 CHANGEFORMER_CONFIG = {
@@ -339,6 +339,7 @@ def resolve_latest_changeformer_checkpoint() -> Path | None:
 
 
 class ChangeformerRunner:
+    save_previews = True
     def __init__(
         self,
         method_id: str,
@@ -415,17 +416,19 @@ class ChangeformerRunner:
 
         probability_u8 = (np.clip(probability_map, 0.0, 1.0) * 255.0).astype(np.uint8)
         probability_heatmap = cv2.applyColorMap(probability_u8, int(CHANGEFORMER_CONFIG["colormap"]))
-        probability_overlay = self._build_probability_overlay(aligned_after, probability_heatmap)
-        mask_overlay = self._build_mask_overlay(aligned_before, aligned_after, change_mask, use_before_only=preview_use_before_only)
-        preview = self._compose_preview(
-            aligned_before=aligned_before,
-            aligned_after=aligned_after,
-            probability_overlay=probability_overlay,
-            mask_overlay=mask_overlay,
-            alignment_mode=str(align_info["alignment_mode"]),
-            inference_mode=self._inference_mode,
-            preview_use_before_only=preview_use_before_only,
-        )
+        preview = None
+        if self.save_previews and previews_enabled():
+            probability_overlay = self._build_probability_overlay(aligned_after, probability_heatmap)
+            mask_overlay = self._build_mask_overlay(aligned_before, aligned_after, change_mask, use_before_only=preview_use_before_only)
+            preview = self._compose_preview(
+                aligned_before=aligned_before,
+                aligned_after=aligned_after,
+                probability_overlay=probability_overlay,
+                mask_overlay=mask_overlay,
+                alignment_mode=str(align_info["alignment_mode"]),
+                inference_mode=self._inference_mode,
+                preview_use_before_only=preview_use_before_only,
+            )
 
         results_root = Path(__file__).resolve().parent.parent.parent / "results"
         safe_stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -434,11 +437,8 @@ class ChangeformerRunner:
         output_dir.mkdir(parents=True, exist_ok=True)
         artifacts = self._save_artifacts(
             output_dir=output_dir,
-            aligned_before=aligned_before,
-            aligned_after=aligned_after,
             overlap_mask=overlap_mask,
             probability_map=probability_u8,
-            probability_overlay=probability_overlay,
             change_mask=change_mask,
             preview=preview,
         )
@@ -500,7 +500,7 @@ class ChangeformerRunner:
             before_path=before,
             after_path=after,
             preview_text=preview_text,
-            preview_image_path=artifacts["preview"],
+            preview_image_path=artifacts.get("preview"),
             artifacts=artifacts,
         )
 
@@ -1498,29 +1498,22 @@ class ChangeformerRunner:
     def _save_artifacts(
         self,
         output_dir: Path,
-        aligned_before: np.ndarray,
-        aligned_after: np.ndarray,
         overlap_mask: np.ndarray,
         probability_map: np.ndarray,
-        probability_overlay: np.ndarray,
         change_mask: np.ndarray,
-        preview: np.ndarray,
+        preview: np.ndarray | None,
     ) -> dict[str, Path]:
+        # Dátové mapy (bezstratovo, čítajú ich kombinované metódy) + jeden náhľad ako JPEG.
+        # Zarovnané fotografie a prekrytie pravdepodobnosti sa neukladajú: sú už v náhľade
+        # a v plnom rozlíšení zaberali ~110 MB na dvojicu.
         paths = {
-            "aligned_before": output_dir / "aligned_before.png",
-            "aligned_after": output_dir / "aligned_after.png",
             "overlap_mask": output_dir / "overlap_mask.png",
             "change_probability": output_dir / "change_probability.png",
-            "change_probability_overlay": output_dir / "change_probability_overlay.png",
             "change_mask": output_dir / "change_mask.png",
-            "preview": output_dir / "preview.png",
         }
-
-        write_image(paths["aligned_before"], aligned_before)
-        write_image(paths["aligned_after"], aligned_after)
         write_image(paths["overlap_mask"], overlap_mask)
         write_image(paths["change_probability"], probability_map)
-        write_image(paths["change_probability_overlay"], probability_overlay)
         write_image(paths["change_mask"], change_mask)
-        write_image(paths["preview"], preview)
+        if preview is not None:
+            paths["preview"] = write_preview(output_dir / "preview", preview)
         return paths
