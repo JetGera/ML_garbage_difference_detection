@@ -1,10 +1,10 @@
-"""Диагностика: модель действительно ничего не видит или её душат пороги?
+"""Diagnostika: model naozaj nič nevidí, alebo ho dusia prahy?
 
-Прогоняет одни и те же сцены двумя (или больше) наборами весов при разных порогах
-уверенности и печатает число найденных объектов и максимальную уверенность.
+Prehodí tie isté scény dvoma (alebo viacerými) sadami váh pri rôznych prahoch
+istoty a vypíše počet nájdených objektov a maximálnu istotu.
 
-Если при conf=0.01 объекты появляются — виноваты пороги в config.py, лечится настройкой.
-Если и там пусто — модель действительно не выучила класс, лечится обучением.
+Ak sa pri conf=0.01 objekty objavia — vinné sú prahy v config.py, lieči sa ladením.
+Ak je prázdno aj tam — model triedu naozaj nenaučil, lieči sa tréningom.
 
     python tools/diag_conf_sweep.py \
         --weights weights/p1_tiles_base_best.pt weights/yolo26m_seg_custom_best.pt \
@@ -58,26 +58,26 @@ def main() -> None:
     for s in args.scenes:
         b = find_before(s)
         if b is None:
-            print("нет before в %s" % s)
+            print("chýba before v %s" % s)
             continue
         img = cv2.imread(str(b))
         if img is None:
-            print("не читается %s" % b)
+            print("nečitateľné %s" % b)
             continue
         scenes.append((s.name, img))
     if not scenes:
-        raise SystemExit("нет пригодных сцен")
+        raise SystemExit("žiadne vhodné scény")
 
     stride = max(32, args.tile - int(args.tile * args.overlap))
-    print("тайл %d, шаг %d, imgsz %d\n" % (args.tile, stride, args.imgsz))
+    print("dlaždica %d, krok %d, imgsz %d\n" % (args.tile, stride, args.imgsz))
 
-    header = "%-28s %-10s" % ("веса", "сцена") + "".join("%12s" % ("conf=%g" % c) for c in CONFS)
+    header = "%-28s %-10s" % ("váhy", "scéna") + "".join("%12s" % ("conf=%g" % c) for c in CONFS)
     print(header)
     print("-" * len(header))
 
     for w in args.weights:
         if not w.exists():
-            print("НЕТ ФАЙЛА: %s" % w)
+            print("CHÝBA SÚBOR: %s" % w)
             continue
         model = YOLO(str(w))
         for name, img in scenes:
@@ -117,9 +117,9 @@ def main() -> None:
             print(row)
         del model
 
-    print("\nв ячейке: <число объектов>/<максимальная уверенность>")
-    print("если при conf=0.001 объектов нет — модель не выучила класс;")
-    print("если есть, но при 0.12 исчезают — виноваты пороги в config.py")
+    print("\nv bunke: <počet objektov>/<maximálna istota>")
+    print("ak pri conf=0.001 nie sú objekty — model triedu nenaučil;")
+    print("ak sú, ale pri 0.12 miznú — vinné sú prahy v config.py")
 
 
 if __name__ == "__main__":

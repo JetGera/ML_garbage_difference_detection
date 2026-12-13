@@ -1,14 +1,14 @@
 #!/bin/bash
-# P1c: тот же тайловый набор, но втрое больше негативов из фото "после".
+# P1c: ten istý dlaždicový set, ale trojnásobok negatívov z fotiek "po".
 #
-# Обоснование (7 сентября 2026): негативы — единственный фактор с доказанным вкладом.
-#   только тайлы            IoU 0.2962
-#   + 300 негативов         IoU 0.4687   (+0.173)
-#   + полные кадры (смесь)  IoU 0.4294   (-0.039 — контекст не помог)
-# Прошлый прогон брал первые 300 попавшихся тайлов; потолок ~645 (43 train-сцены x 15).
-# Проверяем, исчерпан ли фактор.
+# Zdôvodnenie (7. septembra 2026): negatívy sú jediný faktor s dokázaným prínosom.
+#   len dlaždice               IoU 0.2962
+#   + 300 negatívov         IoU 0.4687   (+0.173)
+#   + celé snímky (zmes)    IoU 0.4294   (-0.039 — kontext nepomohol)
+# Predchádzajúci beh bral prvých 300 náhodne natrafených dlaždíc; strop ~645 (43 train-scén x 15).
+# Overujeme, či je faktor vyčerpaný.
 #
-#   sbatch ~/dp/jobs/p1c_moreneg.sh [негативов] [эпох] [batch]
+#   sbatch ~/dp/jobs/p1c_moreneg.sh [negatívov] [epoch] [batch]
 
 #SBATCH --job-name=p1c_moreneg
 #SBATCH --output=%x_%j.out
@@ -32,7 +32,7 @@ SRC="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 RUNS="$PROJECT_DIR/results/runs"
 RUN_NAME="p1c_neg${NEG}"
 
-echo "=== 1/2 сборка: тайлы + $NEG негативов (без полных кадров) ==="
+echo "=== 1/2 zostavenie: dlaždice + $NEG negatívov (bez celých snímok) ==="
 python "$HOME/dp/projekt/tools/build_custom_yolo_dataset.py" --tiles \
     --src-root "$SRC" \
     --out-root "$DS" \
@@ -43,11 +43,11 @@ python "$HOME/dp/projekt/tools/build_custom_yolo_dataset.py" --tiles \
 TR=$(ls "$DS/images/train" | wc -l)
 NEGF=$(ls "$DS/images/train" | grep -c "__neg" || echo 0)
 echo
-echo "train: $TR (из них негативов $NEGF, доля $(awk "BEGIN{printf \"%.0f%%\", 100*$NEGF/$TR}"))"
+echo "train: $TR (z toho negatívov $NEGF, podiel $(awk "BEGIN{printf \"%.0f%%\", 100*$NEGF/$TR}"))"
 echo "val:   $(ls "$DS/images/val" | wc -l)"
 
 echo
-echo "=== 2/2 обучение ==="
+echo "=== 2/2 trénovanie ==="
 START=$(date +%s)
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
     --data "$DS/data.yaml" \
@@ -58,7 +58,7 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min ==="
 BEST="$RUNS/$RUN_NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${RUN_NAME}_best.pt"

@@ -1,13 +1,13 @@
 #!/bin/bash
-# P7: переобучение методов сравнения на наших данных.
+# P7: pretrénovanie metód porovnávania na našich dátach.
 #
-# Зачем, если их качество заведомо ниже (IoU 0.220 и 0.087 против 0.593 у детектора):
-# глава о сравнении методов требует РАВНЫХ УСЛОВИЙ. Сейчас детектор обучен на наших
-# 573 тайлах, а change-detection — на чужих чекпоинтах. Сравнивать так нечестно,
-# и рецензент это заметит первым делом.
+# Prečo, ak ich kvalita je zjavne nižšia (IoU 0.220 a 0.087 oproti 0.593 u detektora):
+# kapitola o porovnaní metód vyžaduje ROVNAKÉ PODMIENKY. Teraz je detektor natrénovaný na našich
+# 573 dlaždiciach, a change-detection — na cudzích checkpointoch. Takto porovnávať je nečestné,
+# a recenzent si to všimne ako prvé.
 #
-# Параметры увеличены против прежних: batch 2 -> 8 и image-size 448 -> 640,
-# на H200 памяти достаточно, а прежние значения были подогнаны под 8 ГБ ноутбука.
+# Parametre sú zväčšené oproti predchádzajúcim: batch 2 -> 8 a image-size 448 -> 640,
+# na H200 je pamäte dosť, a predchádzajúce hodnoty boli prispôsobené 8 GB notebooku.
 #
 #   sbatch --array=0-3%2 ~/dp/jobs/p7_changedetect.sh
 
@@ -33,32 +33,32 @@ OUT="$PROJECT_DIR/results/runs_cd"
 CD_PAIRS="$PROJECT_DIR/datasets/cd_pairs"
 mkdir -p "$OUT"
 
-# 2 метода x 2 конфигурации (прежняя и увеличенная).
+# 2 metódy x 2 konfigurácie (predchádzajúca a zväčšená).
 case $I in
   0) M=changeformer; NAME=cf_base; ARGS="--image-size 448 --batch-size 2 --epochs 24" ;;
   1) M=changeformer; NAME=cf_big;  ARGS="--image-size 640 --batch-size 8 --epochs 60" ;;
   2) M=siamese;      NAME=su_base; ARGS="--image-size 448 --batch-size 2 --epochs 24" ;;
   3) M=siamese;      NAME=su_big;  ARGS="--image-size 640 --batch-size 8 --epochs 60" ;;
-  *) echo "нет такой задачи"; exit 0 ;;
+  *) echo "žiadna taká úloha"; exit 0 ;;
 esac
 
 echo "=== $M / $NAME: $ARGS ==="
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
-# Методы берут данные по-разному: changeformer сканирует папки сцен напрямую,
-# siamese читает подготовленный index.csv с вырезанными парами (локально это 443 МБ).
-# Пары собираем на кластере, а не передаём по сети.
+# Metódy berú dáta rôzne: changeformer skenuje priečinky scén priamo,
+# siamese číta pripravený index.csv s vystrihnutými pármi (lokálne má 443 MB).
+# Páry zostavujeme na klastri, a neprenášame ich po sieti.
 if [ "$M" = "siamese" ]; then
     if [ ! -f "$CD_PAIRS/index.csv" ]; then
-        echo "--- собираю пары для siamese (index.csv отсутствует) ---"
+        echo "--- zostavujem páry pre siamese (index.csv chýba) ---"
         python -u "$HOME/dp/projekt/tools/build_custom_cd_pairs.py" \
             --src-root "$D" --out-root "$CD_PAIRS" --train 0.8 --val 0.1
     fi
     if [ ! -f "$CD_PAIRS/index.csv" ]; then
-        echo "ОШИБКА: index.csv не собрался"
+        echo "CHYBA: index.csv sa nezostavil"
         exit 1
     fi
-    wc -l < "$CD_PAIRS/index.csv" | xargs echo "строк в index.csv:"
+    wc -l < "$CD_PAIRS/index.csv" | xargs echo "riadkov v index.csv:"
     SCRIPT=launcher/train_siamese_unet_cd.py
     DATA_ARG="--index-csv $CD_PAIRS/index.csv"
 else
@@ -67,7 +67,7 @@ else
 fi
 
 if [ ! -f "$SCRIPT" ]; then
-    echo "ОШИБКА: нет $SCRIPT"
+    echo "CHYBA: chýba $SCRIPT"
     exit 1
 fi
 
@@ -76,5 +76,5 @@ python -u "$SCRIPT" $DATA_ARG --output-root "$OUT" --run-name "$NAME" $ARGS 2>&1
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min ==="
 find "$OUT/$NAME" -name "*.pt" -newermt "-5 hours" 2>/dev/null | head -3

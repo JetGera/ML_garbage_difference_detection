@@ -1,13 +1,13 @@
 #!/bin/bash
-# P9: цена перекрытия тайлов — сколько IoU стоит ускорение.
+# P9: cena prekrytia dlaždíc — koľko IoU stojí zrýchlenie.
 #
-# Перекрытие 0.30 даёт 15 тайлов на 12-Мп кадр, и цена инференса линейна в числе
-# тайлов. Снижение до 0.15 даёт ~12 тайлов, то есть минус 20 % времени детектора
-# без единой новой зависимости. Цена в IoU до сих пор не была измерена — только
-# предполагалась. Здесь она измеряется тем же протоколом eval_cv на тех же 52 парах.
+# Prekrytie 0.30 dáva 15 dlaždíc na 12-Mpx snímku a cena inferencie je lineárna v počte
+# dlaždíc. Zníženie na 0.15 dáva ~12 dlaždíc, teda mínus 20 % času detektora
+# bez jedinej novej závislosti. Cena v IoU sa doteraz nemerala — len
+# predpokladala. Tu sa meria tým istým protokolom eval_cv na tých istých 52 pároch.
 #
-# Батч тайлов меряется заодно: на H200 памяти вдоволь, но узкое место может быть
-# не в ней, а в накладных расходах на запуск ядра.
+# Batch dlaždíc sa meria zároveň: na H200 je pamäte dosť, ale úzke miesto môže byť
+# nie v nej, ale v réžii spúšťania jadra.
 #
 #   sbatch --array=0-4%2 ~/dp/jobs/p9_tiling.sh
 #   sbatch --array=0-4%2 ~/dp/jobs/p9_tiling.sh p4_mix_s0_best.pt
@@ -32,16 +32,16 @@ I="${SLURM_ARRAY_TASK_ID:-0}"
 W="${1:-p2_c6_s1_best.pt}"
 DATASET_ROOT="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 
-# Сетка: три перекрытия при штатном батче + два батча при штатном перекрытии.
-# Разделено, а не полный крест: перекрытие меняет КАЧЕСТВО и скорость,
-# батч — только скорость, их взаимодействие неинтересно.
+# Mriežka: tri prekrytia pri štandardnom batchi + dva batche pri štandardnom prekrytí.
+# Rozdelené, a nie plný kríž: prekrytie mení KVALITU a rýchlosť,
+# batch — len rýchlosť, ich vzájomné pôsobenie nie je zaujímavé.
 case $I in
   0) OVERLAP=0.30; BATCH=4;  TAG=ov30_b4 ;;
   1) OVERLAP=0.20; BATCH=4;  TAG=ov20_b4 ;;
   2) OVERLAP=0.15; BATCH=4;  TAG=ov15_b4 ;;
   3) OVERLAP=0.30; BATCH=8;  TAG=ov30_b8 ;;
   4) OVERLAP=0.30; BATCH=12; TAG=ov30_b12 ;;
-  *) echo "нет такой задачи"; exit 0 ;;
+  *) echo "žiadna taká úloha"; exit 0 ;;
 esac
 
 export YOLO26_SEG_WEIGHTS="$PROJECT_DIR/weights/$W"
@@ -50,23 +50,23 @@ export YOLO26_TILE_BATCH="$BATCH"
 OUT="$PROJECT_DIR/results/eval_tile_$TAG"
 
 echo "==========================================================="
-echo " Job:        ${SLURM_JOB_ID} на $(hostname)"
-echo " Веса:       $YOLO26_SEG_WEIGHTS"
-echo " Перекрытие: $OVERLAP     Батч тайлов: $BATCH"
+echo " Job:        ${SLURM_JOB_ID} na $(hostname)"
+echo " Váhy:       $YOLO26_SEG_WEIGHTS"
+echo " Prekrytie:  $OVERLAP     Batch dlaždíc: $BATCH"
 echo "==========================================================="
 
-# Проверяем, что переопределение доехало до конфига: молча подхваченное
-# значение по умолчанию свело бы весь перебор к пяти одинаковым прогонам.
+# Kontrolujeme, že prepísanie došlo do konfigurácie: ticho prevzatá
+# predvolená hodnota by zredukovala celé prehľadávanie na päť rovnakých behov.
 python - <<'PY'
 import sys, os
 sys.path.insert(0, ".")
 sys.path.insert(0, "launcher")
 from method_scripts.yolo26_seg.config import YOLO26_SEG_CONFIG as C
 ov, bs = C["tile_overlap_ratio"], C["tile_batch_size"]
-print("конфиг видит: перекрытие=%s батч=%s" % (ov, bs))
-assert abs(ov - float(os.environ["YOLO26_TILE_OVERLAP"])) < 1e-9, "перекрытие не подхватилось"
-assert bs == int(os.environ["YOLO26_TILE_BATCH"]), "батч не подхватился"
-print("переопределения применены")
+print("konfigurácia vidí: prekrytie=%s batch=%s" % (ov, bs))
+assert abs(ov - float(os.environ["YOLO26_TILE_OVERLAP"])) < 1e-9, "prekrytie sa neprevzalo"
+assert bs == int(os.environ["YOLO26_TILE_BATCH"]), "batch sa neprevzal"
+print("prepísania uplatnené")
 PY
 
 START=$(date +%s)
@@ -76,10 +76,10 @@ python -u tools/eval_cv.py \
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО ($TAG) за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO ($TAG) za $(( (END-START)/60 )) min ==="
 echo
-echo "--- чистая скорость пайплайна при тех же настройках ---"
+echo "--- čistá rýchlosť pipeline pri rovnakých nastaveniach ---"
 python -u tools/benchmark_pipeline.py \
     --pairs-root "$DATASET_ROOT" --limit 8 --device cuda \
     --method yolo26_seg --no-artifacts 2>&1 \
-    | grep -E "^детектор|ИТОГО медиана|ЦЕЛЬ:"
+    | grep -E "^detektor|SPOLU medián|CIEĽ:"

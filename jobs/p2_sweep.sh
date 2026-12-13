@@ -1,19 +1,19 @@
 #!/bin/bash
-# P2: настоящий перебор гиперпараметров как SLURM job array.
+# P2: skutočné prehľadávanie hyperparametrov ako SLURM job array.
 #
-# Почему массивом, а не пачкой sbatch: на PERUN лимит 4 узла одновременно,
-# пятая задача отклоняется. `--array=...%4` держит ровно 4 в работе.
+# Prečo poľom, a nie dávkou sbatch: na PERUN je limit 4 uzly naraz,
+# piata úloha sa odmietne. `--array=...%4` drží presne 4 v behu.
 #
-# Почему optimizer задан ЯВНО: при `optimizer=auto` Ultralytics молча игнорирует lr0
-# ("'optimizer=auto' found, ignoring 'lr0=0.005'"), и перебор скорости обучения
-# превращается в 16 одинаковых прогонов.
+# Prečo je optimizer zadaný EXPLICITNE: pri `optimizer=auto` Ultralytics ticho ignoruje lr0
+# ("'optimizer=auto' found, ignoring 'lr0=0.005'") a prehľadávanie rýchlosti učenia
+# sa mení na 16 rovnakých behov.
 #
-# Почему по 2 сида на точку: проверочный набор 49 элементов, mAP50(M) скачет
-# 0.30-0.47 между эпохами, и best.pt выбирается по этой шумной метрике.
-# Без усреднения часть разницы между конфигурациями — шум выбора чекпоинта.
+# Prečo 2 sidy na bod: validačná sada má 49 prvkov, mAP50(M) skáče
+# 0.30-0.47 medzi epochami a best.pt sa vyberá podľa tejto zašumenej metriky.
+# Bez spriemerovania je časť rozdielu medzi konfiguráciami šum výberu checkpointu.
 #
 #   sbatch ~/dp/jobs/p2_sweep.sh
-#   sbatch ~/dp/jobs/p2_sweep.sh tiles_v1_neg 60      # другой датасет / меньше эпох
+#   sbatch ~/dp/jobs/p2_sweep.sh tiles_v1_neg 60      # iný dataset / menej epoch
 
 #SBATCH --job-name=p2_sweep
 #SBATCH --output=logs/%x_%A_%a.out
@@ -35,17 +35,17 @@ DATASET="${1:-tiles_v1_neg}"
 EPOCHS="${2:-80}"
 I=$SLURM_ARRAY_TASK_ID
 
-# Сетка: 8 конфигураций x 2 сида. Перебираем то, что реально влияет и до сих пор
-# ни разу не проверялось: оптимизатор, скорость обучения, силу аугментаций.
+# Mriežka: 8 konfigurácií x 2 sidy. Prehľadávame to, čo reálne ovplyvňuje a doteraz
+# sa ani raz neoverovalo: optimalizátor, rýchlosť učenia, silu augmentácií.
 CONFIGS=(
-  "AdamW 0.002 0.3 0.6"   # 0: как сейчас, но с явным оптимизатором — опорная точка
-  "AdamW 0.001 0.3 0.6"   # 1: медленнее
-  "AdamW 0.004 0.3 0.6"   # 2: быстрее
-  "AdamW 0.002 0.0 0.6"   # 3: без copy-paste
-  "AdamW 0.002 0.5 0.6"   # 4: сильнее copy-paste (мелкие объекты)
-  "AdamW 0.002 0.3 0.3"   # 5: слабее масштабная аугментация
-  "SGD   0.01  0.3 0.6"   # 6: SGD, обычный для детекторов lr
-  "SGD   0.02  0.3 0.6"   # 7: SGD быстрее
+  "AdamW 0.002 0.3 0.6"   # 0: ako teraz, ale s explicitným optimalizátorom — referenčný bod
+  "AdamW 0.001 0.3 0.6"   # 1: pomalšie
+  "AdamW 0.004 0.3 0.6"   # 2: rýchlejšie
+  "AdamW 0.002 0.0 0.6"   # 3: bez copy-paste
+  "AdamW 0.002 0.5 0.6"   # 4: silnejší copy-paste (drobné objekty)
+  "AdamW 0.002 0.3 0.3"   # 5: slabšia mierková augmentácia
+  "SGD   0.01  0.3 0.6"   # 6: SGD, bežný pre detektory lr
+  "SGD   0.02  0.3 0.6"   # 7: SGD rýchlejšie
 )
 CFG_I=$(( I / 2 ))
 SEED=$(( I % 2 ))
@@ -55,9 +55,9 @@ NAME="p2_c${CFG_I}_s${SEED}"
 DATA="$PROJECT_DIR/datasets/$DATASET/data.yaml"
 
 echo "==========================================================="
-echo " array task $I -> конфигурация $CFG_I, сид $SEED"
+echo " array task $I -> konfigurácia $CFG_I, sid $SEED"
 echo " optimizer=$OPT lr0=$LR copy_paste=$CP scale=$SC epochs=$EPOCHS"
-echo " прогон: $NAME"
+echo " beh: $NAME"
 echo "==========================================================="
 
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
@@ -72,8 +72,8 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 BEST="$PROJECT_DIR/results/runs/$NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${NAME}_best.pt"
-    echo "готово: weights/${NAME}_best.pt"
-    # Лучший mAP50(M) — грубый ориентир; настоящий отбор идёт по eval_cv и гибриду.
-    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "лучший mAP50(M)=%.4f на эпохе %s\n", m, e}' \
+    echo "hotovo: weights/${NAME}_best.pt"
+    # Najlepší mAP50(M) je hrubá orientácia; skutočný výber ide podľa eval_cv a hybridu.
+    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "najlepší mAP50(M)=%.4f na epoche %s\n", m, e}' \
         "$PROJECT_DIR/results/runs/$NAME/results.csv"
 fi

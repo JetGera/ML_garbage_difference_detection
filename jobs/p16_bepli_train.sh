@@ -1,19 +1,19 @@
 #!/bin/bash
-# P16: обучение с BePLi — самый крупный доступный внешний набор.
+# P16: trénovanie s BePLi — najväčšia dostupná externá sada.
 #
-# Соотношение данных: наши 596 тайлов, DWSD 700 изображений / 3813 объектов,
-# BePLi 3722 изображения / ~123 000 объектов. BePLi в 32 раза больше DWSD
-# по объектам, но домен дальше (пляж, грунт) и плотность иная — 33 объекта
-# на кадр против единиц у нас.
+# Pomer dát: naše 596 dlaždíc, DWSD 700 obrázkov / 3813 objektov,
+# BePLi 3722 obrázkov / ~123 000 objektov. BePLi je 32-krát väčší ako DWSD
+# podľa objektov, ale doména je ďalej (pláž, podklad) a hustota iná — 33 objektov
+# na snímku oproti jednotkám u nás.
 #
-# ⚠️ ЛИЦЕНЗИЯ BePLi — CC BY-NC-SA 4.0 (некоммерческая, с наследованием).
-# Веса из этой ветки годятся для работы и исследования, но НЕ для коммерческого
-# развёртывания. Поэтому ветка отдельная: если результат не окупит ограничение,
-# в поставку идут веса без BePLi.
+# ⚠️ LICENCIA BePLi — CC BY-NC-SA 4.0 (nekomerčná, s dedením).
+# Váhy z tejto vetvy sú vhodné na prácu a výskum, ale NIE na komerčné
+# nasadenie. Preto je vetva osobitná: ak výsledok obmedzenie nevykompenzuje,
+# do dodávky idú váhy bez BePLi.
 #
-# Два варианта, чтобы отделить эффект объёма от эффекта домена:
-#   full  — весь BePLi
-#   quart — четверть BePLi (сопоставимо по объёму с несколькими DWSD)
+# Dva varianty, aby sa oddelil efekt objemu od efektu domény:
+#   full  — celý BePLi
+#   quart — štvrtina BePLi (objemom porovnateľné s niekoľkými DWSD)
 #
 #   sbatch --array=0-3%2 ~/dp/jobs/p16_bepli_train.sh full
 #   sbatch --array=0-3%2 ~/dp/jobs/p16_bepli_train.sh quart
@@ -33,12 +33,12 @@ source "$HOME/dp/jobs/env.sh"
 conda activate projekt-base
 mkdir -p "$HOME/dp/jobs/logs"
 
-# Вариант задаётся аргументом, сид — индексом массива. Прежняя схема упаковывала
-# оба в индекс (I/2 и I%2) и не давала запустить больше двух сидов на вариант,
-# а два сида в этом проекте трижды дали ложный ответ.
+# Variant sa zadáva argumentom, sid — indexom poľa. Predchádzajúca schéma zabalila
+# oba do indexu (I/2 a I%2) a neumožňovala spustiť viac ako dva sidy na variant,
+# a dva sidy v tomto projekte trikrát dali nesprávnu odpoveď.
 #   sbatch --array=0-3%2 p16_bepli_train.sh full
 V="${1:-full}"
-case "$V" in full|quart) ;; *) echo "вариант должен быть full или quart"; exit 1 ;; esac
+case "$V" in full|quart) ;; *) echo "variant musí byť full alebo quart"; exit 1 ;; esac
 SEED="${SLURM_ARRAY_TASK_ID:-0}"
 NAME="p16_${V}_s${SEED}"
 
@@ -48,22 +48,22 @@ BEPLI="$PROJECT_DIR/datasets/external/bepli_yolo"
 MIX="$PROJECT_DIR/datasets/mix_v2_dwsd_bepli_$V"
 RUNS="$PROJECT_DIR/results/runs"
 
-[ -f "$BEPLI/data.yaml" ] || { echo "ОШИБКА: BePLi не сконвертирован"; exit 1; }
+[ -f "$BEPLI/data.yaml" ] || { echo "CHYBA: BePLi nie je skonvertovaný"; exit 1; }
 
-# Набор собирает только сид 0; остальные ждут готовый data.yaml.
-if [ ! -f "$MIX/data.yaml" ] && [ "$SEED" = "0" ]; then   # набор собирает только сид 0
-    echo "--- собираю набор: наши + DWSD + BePLi ($V) ---"
+# Sadu zostavuje len sid 0; ostatné čakajú na hotový data.yaml.
+if [ ! -f "$MIX/data.yaml" ] && [ "$SEED" = "0" ]; then   # sadu zostavuje len sid 0
+    echo "--- zostavujem sadu: naše + DWSD + BePLi ($V) ---"
     for sp in train val; do mkdir -p "$MIX/images/$sp" "$MIX/labels/$sp"; done
     for SRC in "$OURS" "$DWSD"; do
         cp "$SRC"/images/train/* "$MIX/images/train/" 2>/dev/null || true
         cp "$SRC"/labels/train/* "$MIX/labels/train/" 2>/dev/null || true
     done
-    # Проверочная часть — только наши тайлы: метрика должна мерить наш домен.
+    # Validačná časť — len naše dlaždice: metrika má merať našu doménu.
     cp "$OURS"/images/val/* "$MIX/images/val/" 2>/dev/null || true
     cp "$OURS"/labels/val/* "$MIX/labels/val/" 2>/dev/null || true
 
-    # Прореживание детерминированное (каждый N-й по отсортированному списку),
-    # чтобы вариант quart был воспроизводим и сравним между сидами.
+    # Preriedenie je deterministické (každá N-tá podľa zoradeného zoznamu),
+    # aby bol variant quart reprodukovateľný a porovnateľný medzi sidmi.
     STEP=1; [ "$V" = "quart" ] && STEP=4
     n=0
     for f in $(ls "$BEPLI/images/train" | sort); do
@@ -80,15 +80,15 @@ root = Path(sys.argv[1])
 (root / "data.yaml").write_text(yaml.safe_dump({
     "path": str(root), "train": "images/train", "val": "images/val",
     "names": {0: "trash"}}, sort_keys=False), encoding="utf-8")
-print("data.yaml готов")
+print("data.yaml pripravený")
 PY
     echo "train: $(ls "$MIX/images/train" | wc -l), val: $(ls "$MIX/images/val" | wc -l)"
 fi
 
 for i in $(seq 1 90); do [ -f "$MIX/data.yaml" ] && break; sleep 20; done
-[ -f "$MIX/data.yaml" ] || { echo "ОШИБКА: набор не собрался"; exit 1; }
+[ -f "$MIX/data.yaml" ] || { echo "CHYBA: sada sa nezostavila"; exit 1; }
 
-echo "=== $NAME | набор: $MIX/data.yaml ($(ls "$MIX/images/train" | wc -l) изображений) ==="
+echo "=== $NAME | sada: $MIX/data.yaml ($(ls "$MIX/images/train" | wc -l) obrázkov) ==="
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
     --data "$MIX/data.yaml" \
     --weights "$PROJECT_DIR/weights/yolo26l-seg.pt" \
@@ -101,6 +101,6 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 BEST="$RUNS/$NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${NAME}_best.pt"
-    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "лучший mAP50(M)=%.4f на эпохе %s\n", m, e}' \
+    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "najlepší mAP50(M)=%.4f na epoche %s\n", m, e}' \
         "$RUNS/$NAME/results.csv"
 fi

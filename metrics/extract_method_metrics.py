@@ -111,7 +111,7 @@ def _iter_pair_dirs(dataset_root: Path):
 
 
 def _files_by_lower_name(path: Path) -> dict[str, Path]:
-    """Карта имя-в-нижнем-регистре -> путь. Основа регистронезависимого поиска."""
+    """Mapa názov-v-malých-písmenách -> cesta. Základ vyhľadávania nezávislého od veľkosti písmen."""
     out: dict[str, Path] = {}
     for item in sorted(path.iterdir()):
         if item.is_file():
@@ -120,29 +120,29 @@ def _files_by_lower_name(path: Path) -> dict[str, Path]:
 
 
 def _find_image(path: Path, preferred_names: tuple[str, ...] = ()) -> Path | None:
-    """Ищет изображение по списку предпочтительных имён, ИГНОРИРУЯ регистр.
+    """Hľadá obrázok podľa zoznamu preferovaných názvov, IGNORUJE veľkosť písmen.
 
-    Почему это критично (найдено 7 сентября 2026 на кластере PERUN):
-    раньше проверялось `(path / "before.jpg").exists()`. На Windows файловая
-    система нечувствительна к регистру, поэтому "before.jpg" находил файл
-    "before.JPG". На Linux — не находил, код падал в запасную ветку и брал
-    ПЕРВЫЙ файл каталога по алфавиту, то есть "after.JPG" вместо "before.JPG".
-    В нашем наборе 28 сцен из 59 названы в верхнем регистре, и на Linux
-    оценка сравнивала маску «до» с предсказанием по фото «после»:
-    IoU падал с 0.383 до 0.169, а 28 сцен давали ровно ноль.
+    Prečo je to kritické (zistené 7. septembra 2026 na klastri PERUN):
+    predtým sa kontrolovalo `(path / "before.jpg").exists()`. Na Windows je súborový
+    systém nerozlišujúci veľkosť písmen, takže "before.jpg" našlo súbor
+    "before.JPG". Na Linuxe nie — kód padol do záložnej vetvy a vzal
+    PRVÝ súbor adresára podľa abecedy, teda "after.JPG" namiesto "before.JPG".
+    V našom súbore je 28 scén z 59 pomenovaných veľkými písmenami a na Linuxe
+    vyhodnotenie porovnávalo masku „pred“ s predikciou na fotke „po“:
+    IoU kleslo z 0.383 na 0.169 a 28 scén dávalo presne nulu.
     """
     files = _files_by_lower_name(path)
-    # 1) точное имя из списка предпочтений (без учёта регистра)
+    # 1) presný názov zo zoznamu preferencií (bez ohľadu na veľkosť písmen)
     for name in preferred_names:
         candidate = files.get(name.lower())
         if candidate is not None and candidate.suffix.lower() in IMAGE_SUFFIXES:
             return candidate
 
-    # 2) имя с номером: "before 1.JPG", "after 2.JPG", "before_1.jpg".
-    # Без этой ветки сцены 43/44/45 и «25 bad»/«25 easy» отдавали ОДИН И ТОТ ЖЕ файл
-    # как before и как after (запасная ветка ниже брала первый файл по алфавиту —
-    # "after 1.JPG"), и сравнение снимка с самим собой давало нули по всем сигналам.
-    # Это 5 сцен из 52, то есть 10 % выборки с гарантированно ложным нулём.
+    # 2) názov s číslom: "before 1.JPG", "after 2.JPG", "before_1.jpg".
+    # Bez tejto vetvy scény 43/44/45 a «25 bad»/«25 easy» vracali TENTO ISTÝ súbor
+    # ako before aj ako after (záložná vetva nižšie brala prvý súbor podľa abecedy —
+    # "after 1.JPG"), a porovnanie snímky so sebou samou dávalo nuly vo všetkých signáloch.
+    # Je to 5 scén z 52, teda 10 % vzorky s garantovane falošnou nulou.
     prefixes = []
     for name in preferred_names:
         stem = Path(name).stem.lower()
@@ -159,7 +159,7 @@ def _find_image(path: Path, preferred_names: tuple[str, ...] = ()) -> Path | Non
         if numbered:
             return numbered[0]
 
-    # 3) последний шанс: первый подходящий файл каталога
+    # 3) posledná šanca: prvý vhodný súbor adresára
     image_files = [item for item in sorted(path.iterdir()) if item.is_file() and item.suffix.lower() in IMAGE_SUFFIXES]
     if not image_files:
         return None
@@ -180,7 +180,7 @@ def _find_mask(path: Path) -> Path | None:
         if candidate is not None:
             return candidate
 
-    # Маска с номером: "mask 1.png". Тот же дефект, что у before/after.
+    # Maska s číslom: "mask 1.png". Rovnaká chyba ako pri before/after.
     numbered_masks = sorted(
         item for lower, item in files.items()
         if item.suffix.lower() in MASK_SUFFIXES and Path(lower).stem.startswith("mask")
@@ -201,7 +201,7 @@ def _find_mask(path: Path) -> Path | None:
 
 
 def _numbered_by_prefix(pair_dir: Path, prefix: str, suffixes) -> dict[str, Path]:
-    """{'1': <path>} для файлов вида 'before 1.JPG', 'mask_2.png'. Без номера — пропуск."""
+    """{'1': <path>} pre súbory tvaru 'before 1.JPG', 'mask_2.png'. Bez čísla — preskočí."""
     out: dict[str, Path] = {}
     for item in sorted(pair_dir.iterdir()):
         if not item.is_file() or item.suffix.lower() not in suffixes:
@@ -216,17 +216,17 @@ def _numbered_by_prefix(pair_dir: Path, prefix: str, suffixes) -> dict[str, Path
 
 
 def _extra_pairs_from_folder(pair_dir: Path) -> list[tuple[str, Path, Path, Path]]:
-    """Вторая и последующие размеченные пары в одной папке-сцене.
+    """Druhý a ďalšie označené páry v jednom priečinku-scéne.
 
-    Папки 43, 44, 45 содержат по две пары ('before 1' + 'mask 1', 'before 2' + 'mask 2'),
-    а `_pair_from_folder` возвращает ровно одну — вторая пара терялась. Здесь берутся
-    только пары начиная со второй; первая остаётся за старым кодом, чтобы её `pair_id`
-    (а значит и назначение фолда по md5) не изменился и прежние измерения оставались
-    сравнимыми.
+    Priečinky 43, 44, 45 obsahujú po dva páry ('before 1' + 'mask 1', 'before 2' + 'mask 2'),
+    a `_pair_from_folder` vracia práve jeden — druhý pár sa strácal. Tu sa berú
+    iba páry od druhého; prvý zostáva starému kódu, aby sa jeho `pair_id`
+    (a teda aj priradenie foldu podľa md5) nezmenil a predchádzajúce merania zostali
+    porovnateľné.
 
-    Ветка включается только когда пронумерованных `before` больше одного — то есть
-    ровно на 43/44/45. Сцены с одним `before` и несовпадающим номером `after`
-    («25 easy»: before 2 + after 3) идут прежним путём без изменений.
+    Vetva sa zapína iba ak je očíslovaných `before` viac než jeden — teda
+    práve na 43/44/45. Scény s jedným `before` a nezhodným číslom `after`
+    («25 easy»: before 2 + after 3) idú pôvodnou cestou bez zmien.
     """
     befores = _numbered_by_prefix(pair_dir, "before", IMAGE_SUFFIXES)
     if len(befores) < 2:

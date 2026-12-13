@@ -1,12 +1,12 @@
 #!/bin/bash
-# P1, шаг 3: оценка обученных весов на всех парах через 5-fold CV.
-# Цель — побить IoU 0.334 (текущий yolo26_seg после фильтра плоских блобов).
+# P1, krok 3: vyhodnotenie natrénovaných váh na všetkých pároch cez 5-fold CV.
+# Cieľ — prekonať IoU 0.334 (súčasný yolo26_seg po filtri plochých blobov).
 #
-#   sbatch ~/dp/jobs/p1_eval.sh p1_tiles_base_best.pt p1_base          # полный прогон
-#   sbatch ~/dp/jobs/p1_eval.sh p1_tiles_base_best.pt smoke        3    # проверка на 3 парах
+#   sbatch ~/dp/jobs/p1_eval.sh p1_tiles_base_best.pt p1_base          # plný beh
+#   sbatch ~/dp/jobs/p1_eval.sh p1_tiles_base_best.pt smoke        3    # kontrola na 3 pároch
 #
-# Веса подставляются в конфиг метода через переменную окружения, чтобы не править
-# config.py на кластере: runner читает weights_path из конфига, а мы его перекрываем.
+# Váhy sa do konfigurácie metódy dosadzujú cez premennú prostredia, aby sa
+# neupravoval config.py na klastri: runner číta weights_path z konfigurácie, a my ho prekrývame.
 
 #SBATCH --job-name=p1_eval
 #SBATCH --output=%x_%j.out
@@ -17,7 +17,7 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
 #SBATCH --time=03:00:00
-# eval_cv тратит ~43 с на пару у yolo26_seg; 51 пара x 5 фолдов -> закладываем 3 ч
+# eval_cv trvá ~43 s na pár pri yolo26_seg; 51 párov x 5 foldov -> rátame s 3 h
 
 set -eu
 source "$HOME/dp/jobs/env.sh"
@@ -25,20 +25,20 @@ conda activate projekt-base
 
 WEIGHTS_NAME="${1:-p1_tiles_base_best.pt}"
 TAG="${2:-p1_base}"
-MAX_PAIRS="${3:-}"   # пусто = все пары; число = быстрая проверка
+MAX_PAIRS="${3:-}"   # prázdne = všetky páry; číslo = rýchla kontrola
 WEIGHTS_PATH="$PROJECT_DIR/weights/$WEIGHTS_NAME"
 DATASET_ROOT="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 OUT="$PROJECT_DIR/results/eval_$TAG"
 
 echo "==========================================================="
-echo " Job:      $SLURM_JOB_ID на $(hostname)"
-echo " Веса:     $WEIGHTS_PATH"
-echo " Данные:   $DATASET_ROOT"
-echo " Результат: $OUT"
+echo " Job:      $SLURM_JOB_ID na $(hostname)"
+echo " Váhy:     $WEIGHTS_PATH"
+echo " Dáta:     $DATASET_ROOT"
+echo " Výsledok: $OUT"
 echo "==========================================================="
-[ -f "$WEIGHTS_PATH" ] || { echo "ОШИБКА: нет весов $WEIGHTS_PATH"; exit 1; }
+[ -f "$WEIGHTS_PATH" ] || { echo "CHYBA: chýbajú váhy $WEIGHTS_PATH"; exit 1; }
 
-# Пайплайн берёт веса из yolo26_seg/config.py. Перекрываем на лету копией конфига.
+# Pipeline berie váhy z yolo26_seg/config.py. Prekrývame za behu kópiou konfigurácie.
 export YOLO26_SEG_WEIGHTS="$WEIGHTS_PATH"
 mkdir -p "$OUT"
 
@@ -52,10 +52,10 @@ python "$HOME/dp/projekt/tools/eval_cv.py" \
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min ==="
 find "$OUT" -name "*.json" -newermt "-1 hour" | head -5
 echo
-echo "--- сводка (IoU нужно сравнить с базовым 0.334) ---"
+echo "--- súhrn (IoU treba porovnať so základným 0.334) ---"
 OUT="$OUT" python - <<'PY'
 import json, os, glob
 out = os.environ.get("OUT", "")
@@ -64,7 +64,7 @@ for f in files[-3:]:
     try:
         d = json.load(open(f, encoding="utf-8"))
     except Exception as e:
-        print("не прочитан", f, e); continue
+        print("neprečítané", f, e); continue
     print("\n==", os.path.basename(f))
     def walk(o, depth=0):
         if depth > 3: return

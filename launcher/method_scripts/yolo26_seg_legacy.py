@@ -39,155 +39,155 @@ YOLO26_SEG_CONFIG = {
 	# ----------------------------
 	# Model checkpoints
 	# ----------------------------
-	# Базовая pretrained-модель, с которой стартует inference/training (если нет локальных weights_path).
+	# Základný pretrained model, z ktorého štartuje inference/training (ak nie sú lokálne weights_path).
 	"model_name": "yolo26m-seg.pt",
-	# Локальный fine-tuned чекпоинт, который должен использоваться по умолчанию.
-	# Fine-tuned на custom dataset (после TACO). TACO-веса: weights/yolo26m_seg_taco_best.pt
+	# Lokálny fine-tuned checkpoint, ktorý sa má používať predvolene.
+	# Fine-tuned na custom dataset (po TACO). TACO váhy: weights/yolo26m_seg_taco_best.pt
 	"weights_path": Path(__file__).resolve().parent.parent.parent / "weights" / "p2_c6_s1_best.pt",
 
 	# ----------------------------
 	# TACO dataset export
 	# ----------------------------
-	# Корень TACO датасета (с JSON аннотациями и картинками).
+	# Koreň TACO datasetu (s JSON anotáciami a obrázkami).
 	"dataset_root": Path(__file__).resolve().parent.parent.parent / "datasets" / "TACO",
-	# Папка внутри dataset_root, где сохраняется экспорт в YOLO-формат.
+	# Priečinok vnútri dataset_root, kam sa ukladá export vo formáte YOLO.
 	"dataset_export_subdir": "yolo_seg",
-	# Имена JSON-файлов, из которых можно собрать export (выберется первый существующий).
+	# Názvy JSON súborov, z ktorých sa dá zostaviť export (vyberie sa prvý existujúci).
 	"dataset_annotations_names": ["annotations.json", "annotations_unofficial.json"],
-	# Имя единственного класса в YOLO dataset.yaml (одна категория: trash).
+	# Názov jedinej triedy v YOLO dataset.yaml (jedna kategória: trash).
 	"dataset_single_class_name": "trash",
-	# Если True, runner автоматически строит YOLO export из TACO перед inference/training.
+	# Ak True, runner pred inference/training automaticky zostaví YOLO export z TACO.
 	"prepare_taco_export": True,
 
 	# ----------------------------
 	# Dataset split ratios (TACO export)
 	# ----------------------------
-	# Доля изображений, отправляемых в train split при экспорте.
+	# Podiel obrázkov posielaných pri exporte do train splitu.
 	"split_train_ratio": 0.8,
-	# Доля изображений, отправляемых в val split при экспорте.
+	# Podiel obrázkov posielaných pri exporte do val splitu.
 	"split_val_ratio": 0.1,
 
 	# ----------------------------
 	# Inference thresholds & output limits
 	# ----------------------------
-	# Порог confidence для крупных объектов (площадь >= large_object_area_px).
+	# Prah confidence pre veľké objekty (plocha >= large_object_area_px).
 	"confidence_threshold": 0.12,
-	# Нижний порог для model.predict — собираем кандидатов, фильтруем в postprocess.
+	# Dolný prah pre model.predict — zbierame kandidátov, filtrujeme v postprocess.
 	"predict_confidence_floor": 0.04,
-	# Микро-объекты (мелкий окурок ~55–280 px на ref=1024; на 4K ≈850–4300 px).
+	# Mikro-objekty (malý ohorok ~55–280 px pri ref=1024; pri 4K ≈850–4300 px).
 	"micro_object_area_px": 280,
 	"micro_object_confidence_threshold": 0.05,
-	# Мелкий мусор / окурки (~280–850 px).
+	# Drobný odpad / ohorky (~280–850 px).
 	"tiny_object_area_px": 280,
 	"tiny_object_confidence_threshold": 0.28,
-	# Средний размер — камни на гравии (~850–3200 px), высокий conf.
+	# Stredná veľkosť — kamene na štrku (~850–3200 px), vysoký conf.
 	"medium_object_area_px": 850,
 	"medium_object_confidence_threshold": 0.42,
-	# Камни на гравии (~1–3k px) попадают сюда — высокий conf отсекает ложняк.
+	# Kamene na štrku (~1–3k px) padajú sem — vysoký conf odfiltruje falošné detekcie.
 	"small_object_area_px": 3200,
 	"small_object_confidence_threshold": 0.40,
-	# Настоящий крупный мусор (упаковка, пакет): area >= large_object_area_px.
+	# Skutočne veľký odpad (obal, vrecko): area >= large_object_area_px.
 	"large_object_area_px": 3200,
-	# Доля кадра: выше порога — жёстче conf (гравийное поле на pair 1 и т.п.).
+	# Podiel snímky: nad prahom — prísnejší conf (štrkové pole na pair 1 a pod.).
 	"huge_object_mask_image_fraction": 0.15,
 	"huge_object_confidence_threshold": 0.55,
 	"oversized_object_mask_image_fraction": 0.20,
 	"oversized_object_confidence_threshold": 0.70,
-	# IoU для NMS внутри YOLO: низкое значение (0.01) оставляет дубликаты и дробит объекты.
+	# IoU pre NMS v rámci YOLO: nízka hodnota (0.01) ponecháva duplikáty a drobí objekty.
 	"iou_threshold": 0.45,
 	# Match training imgsz (we trained with imgsz=1280).
-	# Размер входа для обычного (не тайлового) inferencе.
+	# Veľkosť vstupu pre bežnú (nie dlaždicovú) inferenciu.
 	"image_size": 1280,
-	# Максимум детекций на изображение (защита от runaway).
+	# Maximum detekcií na obrázok (ochrana pred runaway).
 	"max_det": 200,
-	# Retina masks — маски в разрешении исходного кадра, чётче контуры.
+	# Retina masks — masky v rozlíšení pôvodnej snímky, ostrejšie kontúry.
 	"retina_masks": True,
-	# Доп. проход с низким conf для поиска окурков и мелкого мусора.
+	# Dodatočný priechod s nízkym conf na hľadanie ohorkov a drobného odpadu.
 	"small_object_recall_pass": True,
 	"small_recall_confidence_floor": 0.07,
 	"small_recall_max_area_px": 6500,
-	# Пороги площади (micro/medium/…) заданы для кадра с max(side)≈1024; масштабируются для 4K.
+	# Prahy plochy (micro/medium/…) sú zadané pre snímku s max(side)≈1024; pre 4K sa škálujú.
 	"area_threshold_reference_side": 1024,
-	# Retina masks только если кадр не слишком большой (иначе OOM на 8GB GPU).
+	# Retina masks iba ak snímka nie je príliš veľká (inak OOM na 8GB GPU).
 	"retina_masks_max_image_side": 2048,
-	# Малые превью (bonus/, thumbnails): апскейл до min side перед inferencе, маски возвращаются в исходный размер.
+	# Malé náhľady (bonus/, thumbnails): upscale na min side pred inferenciou, masky sa vracajú do pôvodnej veľkosti.
 	"small_image_upscale": True,
 	"min_inference_image_side": 2880,
 
 	# ----------------------------
 	# Runtime settings
 	# ----------------------------
-	# Устройство для inference: "auto" -> cuda если есть, иначе cpu.
+	# Zariadenie pre inference: "auto" -> cuda ak existuje, inak cpu.
 	"device": "auto",
-	# Если True, принудительно используем CPU даже при наличии CUDA.
+	# Ak True, vynútene použije CPU aj pri dostupnej CUDA.
 	"force_cpu": False,
-	# Фильтр по классам: None -> все классы, иначе разрешенные class id/names.
+	# Filter podľa tried: None -> všetky triedy, inak povolené class id/names.
 	"class_filter": None,
 
 	# ----------------------------
 	# Tiling inference & tile-level merging
 	# ----------------------------
-	# auto — тайлы 1280px на 4K-кадрах (окурки не сжимаются в 30px); off только для превью ≤2K.
+	# auto — dlaždice 1280px na 4K snímkach (ohorky sa nezmenšia na 30px); off iba pre náhľady ≤2K.
 	"tile_inference_mode": "auto",  # off, auto, always
-	# В auto-режиме тайлинг запускается, когда max(height,width) >= tile_min_image_side.
+	# V režime auto sa dlaždicovanie spustí, keď max(height,width) >= tile_min_image_side.
 	"tile_min_image_side": 1600,
-	# Размер (в пикселях) одного тайла для sliding-window (если тайлинг включён).
+	# Veľkosť (v pixeloch) jednej dlaždice pre sliding-window (ak je dlaždicovanie zapnuté).
 	"tile_size": 1280,
-	# Перекрытие между тайлами как доля tile_size.
+	# Prekrytie medzi dlaždicami ako podiel tile_size.
 	"tile_overlap_ratio": 0.45,
 	# Also match training imgsz to avoid extra downscaling inside tiles.
-	# Размер, который запрашиваем у модели внутри каждого тайла.
+	# Veľkosť, ktorú žiadame od modelu vnútri každej dlaždice.
 	"tile_predict_image_size": 1280,
-	# Лимит числа тайлов на кадр, чтобы не упереться в бесконечные раскладки.
+	# Limit počtu dlaždíc na snímku, aby sme nenarazili na nekonečné rozloženia.
 	"tile_max_tiles": 500,
-	# IoU-порог для объединения (NMS) детекций между тайлами.
+	# IoU prah pre zlúčenie (NMS) detekcií medzi dlaždicami.
 	"tile_nms_iou": 0.55,
-	# Фильтр по минимальной площади маски (в пикселях) на уровне тайла.
+	# Filter podľa minimálnej plochy masky (v pixeloch) na úrovni dlaždice.
 	"tile_min_mask_area_px": 55,
 
 	# ----------------------------
 	# Default training hyperparameters (used by TACO training)
 	# ----------------------------
-	# Кол-во эпох по умолчанию для train_on_taco().
+	# Počet epoch predvolene pre train_on_taco().
 	"train_epochs": 90,
-	# Batch size по умолчанию для train_on_taco() (для памяти обычно делаем небольшой).
+	# Batch size predvolene pre train_on_taco() (kvôli pamäti zvyčajne malý).
 	"train_batch": 2,
-	# imgsz по умолчанию для train_on_taco() (используется как baseline при отсутствии override).
+	# imgsz predvolene pre train_on_taco() (používa sa ako baseline, ak chýba override).
 	"train_image_size": 768,
-	# Early stopping patience для train_on_taco().
+	# Early stopping patience pre train_on_taco().
 	"train_patience": 20,
-	# Число workers для даталоадера в train_on_taco().
+	# Počet workers pre dataloader v train_on_taco().
 	"train_workers": 2,
-	# Режим кэша для Ultralytics training (например "disk").
+	# Režim cache pre Ultralytics training (napr. "disk").
 	"train_cache": "False",
-	# Включение AMP (ускоряет и снижает VRAM).
+	# Zapnutie AMP (zrýchľuje a znižuje VRAM).
 	"train_amp": True,
-	# Оптимизатор в режиме Ultralytics: "auto" -> выбрать автоматически.
+	# Optimalizátor v režime Ultralytics: "auto" -> vybrať automaticky.
 	"train_optimizer": "auto",
-	# Стартовый learning rate (lr0) для train_on_taco().
+	# Počiatočný learning rate (lr0) pre train_on_taco().
 	"train_lr0": 0.01,
-	# Weight decay для train_on_taco().
+	# Weight decay pre train_on_taco().
 	"train_weight_decay": 0.0005,
-	# Список fallback моделей, если основная модель упирается в OOM во время обучения.
+	# Zoznam fallback modelov, ak hlavný model narazí počas tréningu na OOM.
 	"train_model_fallbacks": ["yolo26s-seg.pt"],
 
 	# ----------------------------
 	# Visualization & summarization
 	# ----------------------------
-	# Прозрачность маски при наложении на изображение в preview/overlay.
+	# Priehľadnosť masky pri prekrytí na obrázok v preview/overlay.
 	"mask_alpha": 0.95,
-	# Максимальная ширина preview-коллажа (после масштабирования).
+	# Maximálna šírka preview kolážy (po škálovaní).
 	"preview_max_width": 4000,
-	# Максимальная высота preview-коллажа (после масштабирования).
+	# Maximálna výška preview kolážy (po škálovaní).
 	"preview_max_height": 3000,
-	# Высота полосы заголовка на панели превью.
+	# Výška pásu hlavičky na paneli náhľadu.
 	"panel_title_height": 44,
-	# Минимальная площадь маски (в пикселях) — отсекает мелкие ложные срабатывания.
+	# Minimálna plocha masky (v pixeloch) — odfiltruje drobné falošné detekcie.
 	"min_mask_area_px": 55,
-	# Порог вероятности маски: выше = плотнее контур (меньше «выплывания»).
+	# Prah pravdepodobnosti masky: vyšší = hustejšia kontúra (menej „vytekania“).
 	"mask_probability_threshold": 0.62,
 	"mask_probability_threshold_small": 0.48,
-	# Подтягивание контуров: обрезка по bbox и лёгкая эрозия крупных масок.
+	# Sprísnenie kontúr: orezanie podľa bbox a ľahká erózia veľkých masiek.
 	"mask_refinement": True,
 	"mask_clip_to_box": True,
 	"mask_box_inset_px": 3,
@@ -196,45 +196,45 @@ YOLO26_SEG_CONFIG = {
 	"mask_erode_medium_px": 2,
 	"mask_erode_large_area_px": 1200,
 	"mask_erode_large_px": 4,
-	# Склеивать фрагменты одного объекта (трубочка, упаковка) после инференса.
+	# Spájať fragmenty jedného objektu (slamka, obal) po inferencii.
 	"merge_fragment_masks": True,
-	# Порог mask-IoU для слияния фрагментов.
+	# Prah mask-IoU pre zlúčenie fragmentov.
 	"merge_mask_iou_threshold": 0.15,
-	# Макс. зазор между bbox (px) для слияния соседних фрагментов одного класса.
+	# Max. medzera medzi bbox (px) pre zlúčenie susedných fragmentov jednej triedy.
 	"merge_box_gap_px": 28,
-	# Не склеивать маски, если объединение займёт больше доли кадра (ложное «гравийное поле»).
+	# Nespájať masky, ak by zjednotenie zaberalo viac než podiel snímky (falošné „štrkové pole“).
 	"merge_max_combined_mask_image_fraction": 0.12,
 	"merge_large_mask_image_fraction": 0.08,
 	"merge_large_mask_min_iou": 0.40,
-	# Отсекать ложные «квадраты» на стене/полу: крупный bbox + высокая заполненность маски.
+	# Odfiltrovať falošné „štvorce“ na stene/podlahe: veľký bbox + vysoká vyplnenosť masky.
 	"reject_background_blobs": True,
 	"reject_blob_min_bbox_image_fraction": 0.010,
 	"reject_blob_min_mask_image_fraction": 0.015,
 	"reject_blob_min_mask_fill_ratio": 0.68,
 	"reject_blob_keep_confidence": 0.40,
-	# Классический «квадрат на стене» — только если маска >= 10% кадра (не резать компактный мусор ~8%).
+	# Klasický „štvorec na stene“ — iba ak maska >= 10 % snímky (nerezať kompaktný odpad ~8 %).
 	"reject_blob_classic_min_mask_image_fraction": 0.10,
-	# Крупная маска с низким conf (стена/пол после гомографии, fill может быть <0.68 из-за тайлов).
+	# Veľká maska s nízkym conf (stena/podlaha po homografii, fill môže byť <0.68 kvôli dlaždiciam).
 	"reject_blob_large_mask_image_fraction": 0.025,
 	"reject_blob_large_mask_max_confidence": 0.35,
 	"reject_blob_large_mask_min_fill_ratio": 0.50,
-	# Камешки на гравии (верхний левый сектор before): компактные маски с низким conf.
+	# Kamienky na štrku (ľavý horný sektor before): kompaktné masky s nízkym conf.
 	"reject_gravel_pebbles": True,
 	"reject_gravel_max_cx_fraction": 0.17,
 	"reject_gravel_max_cy_fraction": 0.30,
 	"reject_gravel_max_area_px": 10000,
 	"reject_gravel_min_fill_ratio": 0.58,
 	"reject_gravel_max_confidence": 0.34,
-	# Камешки по всему кадру (after и разбросанный гравий): круглые маски с низким conf.
+	# Kamienky po celej snímke (after a rozptýlený štrk): okrúhle masky s nízkym conf.
 	"reject_compact_pebbles": True,
 	"reject_compact_pebble_max_area_px": 10000,
 	"reject_compact_pebble_min_fill_ratio": 0.60,
 	"reject_compact_pebble_max_confidence": 0.25,
-	# Микро-шум recall-прохода (крошечные ложняки с conf < 0.12).
+	# Mikro-šum recall-priechodu (drobné falošné detekcie s conf < 0.12).
 	"reject_low_conf_specks": True,
 	"reject_speck_max_area_px": 6000,
 	"reject_speck_max_confidence": 0.12,
-	# Цветовая карта для heatmap при построении difference preview.
+	# Farebná mapa pre heatmap pri tvorbe difference preview.
 	"colormap": cv2.COLORMAP_TURBO,
 }
 
@@ -1785,7 +1785,7 @@ class Yolo26SegRunner:
 		image_shape = working.shape[:2]
 		medium_area = self._scaled_area_px("mask_erode_medium_area_px", image_shape, 500)
 
-		# Мелкие объекты (окурки) не трогаем — только крупные и средние маски.
+		# Drobné objekty (ohorky) nechávame — iba veľké a stredné masky.
 		if area < medium_area:
 			return working
 

@@ -1,18 +1,18 @@
-"""Сколько в наших сценах людей — проверка выполнимости многоклассовой модели (P5).
+"""Koľko je v našich scénach ľudí — kontrola realizovateľnosti viactriedneho modelu (P5).
 
-Замысел P5: научить детектор классам `trash / person / vegetation` вместо одного,
-чтобы у сети был «куда положить» пиксель, который сейчас она вынуждена относить
-к мусору. Прежде чем тратить на это GPU-часы, надо ответить на вопрос, на который
-нельзя ответить рассуждением: **а есть ли в датасете люди, и сколько**.
+Zámer P5: naučiť detektor triedy `trash / person / vegetation` namiesto jednej,
+aby mala sieť «kam položiť» pixel, ktorý teraz musí priraďovať
+k odpadu. Skôr než sa na to minú GPU-hodiny, treba odpovedať na otázku, na ktorú
+sa nedá odpovedať úvahou: **sú v datasete ľudia, a koľko**.
 
-Класс `vegetation` заведомо не размечаем: в COCO его нет, а осенних сцен с листвой
-в датасете нет вообще. Класс `person` в COCO есть, поэтому разметку для него можно
-получить стоковым детектором — здесь мы сначала считаем, сколько её наберётся.
+Triedu `vegetation` zámerne neoznačujeme: v COCO nie je, a jesenných scén s lístím
+v datasete niet vôbec. Trieda `person` v COCO je, preto značenie pre ňu možno
+získať štandardným detektorom — tu najprv počítame, koľko sa ho nazbiera.
 
-Критерий, заданный заранее (чтобы не подгонять его под результат):
-  < 10 сцен с людьми        -> класс не обучаем, P5 закрывается как неизмеримый
-  10-20 сцен                -> обучаем, но результат будет в пределах шума
-  > 20 сцен                 -> полноценный эксперимент оправдан
+Kritérium zadané vopred (aby sa neprispôsobovalo výsledku):
+    < 10 scén s ľuďmi         -> triedu netrénujeme, P5 sa uzatvára ako nemerateľné
+    10-20 scén                -> trénujeme, ale výsledok bude v rámci šumu
+    > 20 scén                 -> plnohodnotný experiment je oprávnený
 
     python tools/survey_person_class.py --pairs-root <Dataset/!masks_for_training>
     python tools/survey_person_class.py --pairs-root ... --save-labels datasets/person_labels
@@ -37,20 +37,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pairs-root", type=Path, required=True)
     ap.add_argument("--model", default="yolo26m-seg.pt",
-                    help="стоковые COCO-веса (не наши дообученные — им класс person неизвестен)")
+                    help="štandardné COCO váhy (nie naše doladené — tým je trieda person neznáma)")
     ap.add_argument("--conf", type=float, default=0.35,
-                    help="выше обычного: нас интересуют уверенные люди, а не силуэты в шуме")
+                    help="vyššie než zvyčajne: zaujímajú nás istí ľudia, nie siluety v šume")
     ap.add_argument("--device", default="0")
     ap.add_argument("--save-labels", type=Path, default=None,
-                    help="куда сложить YOLO-разметку людей (если решим обучать)")
+                    help="kam uložiť YOLO značenie ľudí (ak sa rozhodneme trénovať)")
     args = ap.parse_args()
 
     from extract_method_metrics import discover_pairs
     from ultralytics import YOLO
 
     pairs, skipped = discover_pairs(args.pairs_root)
-    print("сцен: %d (пропущено каталогов: %d)" % (len(pairs), len(skipped)))
-    print("модель: %s, порог уверенности %.2f" % (args.model, args.conf))
+    print("scén: %d (preskočených adresárov: %d)" % (len(pairs), len(skipped)))
+    print("model: %s, prah istoty %.2f" % (args.model, args.conf))
     print()
 
     model = YOLO(args.model)
@@ -62,8 +62,8 @@ def main() -> None:
     per_scene: list[tuple[str, int, int, float]] = []
 
     for pair in pairs:
-        # Смотрим оба снимка: человек может попасть только в один из них,
-        # и для разметки годятся оба кадра.
+        # Pozeráme obe snímky: človek sa môže dostať iba do jednej z nich,
+        # a na značenie sa hodia obe snímky.
         counts = {}
         max_area = 0.0
         for role in ("before_path", "after_path"):
@@ -95,25 +95,25 @@ def main() -> None:
             per_scene.append((str(pair["pair_id"]), counts["before_path"],
                               counts["after_path"], max_area))
 
-    print("%-14s %8s %8s %12s" % ("сцена", "на 'до'", "на 'после'", "макс. доля кадра"))
+    print("%-14s %8s %8s %12s" % ("scéna", "na 'pred'", "na 'po'", "max. podiel snímky"))
     print("-" * 48)
     for pid, nb, na, area in sorted(per_scene, key=lambda r: -r[3]):
         print("%-14s %8d %8d %11.3f %%" % (pid[:13], nb, na, area * 100))
 
     print()
-    print("сцен с людьми: %d из %d (%.0f %%)" % (
+    print("scén s ľuďmi: %d z %d (%.0f %%)" % (
         scenes_with_person, len(pairs), 100.0 * scenes_with_person / max(len(pairs), 1)))
-    print("экземпляров всего: %d" % total_person)
+    print("inštancií spolu: %d" % total_person)
     print()
     if scenes_with_person < 10:
-        print("ВЫВОД: класс `person` обучать не на чем (< 10 сцен). P5 в части людей")
-        print("       закрывается как неизмеримый — это результат, а не пропуск работы.")
+        print("ZÁVER: triedu `person` nie je na čom trénovať (< 10 scén). P5 v časti ľudí")
+        print("       sa uzatvára ako nemerateľné — je to výsledok, nie vynechaná práca.")
     elif scenes_with_person <= 20:
-        print("ВЫВОД: данных мало (10-20 сцен). Разница будет в пределах разброса между")
-        print("       прогонами (у нас он 0.05-0.24 по IoU) — обучать можно, но")
-        print("       утверждать улучшение по такому числу сцен нельзя.")
+        print("ZÁVER: dát je málo (10-20 scén). Rozdiel bude v rámci rozptylu medzi")
+        print("       behmi (u nás je 0.05-0.24 v IoU) — trénovať sa dá, ale")
+        print("       tvrdiť zlepšenie pri takom počte scén sa nedá.")
     else:
-        print("ВЫВОД: данных достаточно (> 20 сцен), многоклассовый эксперимент оправдан.")
+        print("ZÁVER: dát je dosť (> 20 scén), viactriedny experiment je oprávnený.")
 
 
 if __name__ == "__main__":

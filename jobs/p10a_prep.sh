@@ -1,13 +1,13 @@
 #!/bin/bash
-# P10a: подготовка данных для эксперимента с синтетикой — банк, сцены, тайловые наборы.
+# P10a: príprava dát pre experiment so syntetikou — banka, scény, dlaždicové sady.
 #
-# Почему отдельной задачей, а не внутри обучения. В массиве `--array=0-15%4` четыре
-# одновременные задачи — это один и тот же вариант с разными сидами, и все четыре
-# полезли бы строить один каталог датасета. Ровно этот класс дефекта (два процесса,
-# один файл) 21 сентября испортил кэши сигналов у hybrid_check. Подготовка поэтому
-# идёт одна, до обучения, и обучение только читает готовое.
+# Prečo samostatnou úlohou, a nie vnútri trénovania. V poli `--array=0-15%4` štyri
+# súbežné úlohy sú ten istý variant s rôznymi sidmi, a všetky štyri by sa
+# pustili budovať jeden adresár datasetu. Presne táto trieda chyby (dva procesy,
+# jeden súbor) 21. septembra pokazila cache signálov pri hybrid_check. Príprava preto
+# ide jedna, pred trénovaním, a trénovanie len číta hotové.
 #
-# CPU-задача: нарезка и синтез не требуют GPU.
+# CPU úloha: rezanie a syntéza nevyžadujú GPU.
 #
 #   sbatch ~/dp/jobs/p10a_prep.sh
 
@@ -30,23 +30,23 @@ BANK="$PROJECT_DIR/datasets/synthetic/bank"
 TOOLS="$HOME/dp/projekt/tools"
 COUNTS=(0 100 200 400)
 
-echo "=== 1/3 банк инстансов ==="
+echo "=== 1/3 banka inštancií ==="
 if [ -f "$BANK/instances.json" ]; then
-    echo "уже есть: $(python -c "import json;print(len(json.load(open('$BANK/instances.json'))))" ) инстансов"
+    echo "už existuje: $(python -c "import json;print(len(json.load(open('$BANK/instances.json'))))" ) inštancií"
 else
     python -u "$TOOLS/build_synthetic_scenes.py" extract --src-root "$SRC" --out "$BANK"
 fi
 
 echo
-echo "=== 2/3 синтетические сцены ==="
+echo "=== 2/3 syntetické scény ==="
 for COUNT in "${COUNTS[@]}"; do
     [ "$COUNT" -eq 0 ] && continue
     SCENES="$PROJECT_DIR/datasets/synthetic/scenes_${COUNT}"
     if [ -d "$SCENES" ]; then
-        echo "$COUNT: уже есть ($(ls "$SCENES" | grep -c '^synth__' || echo 0) сцен)"
+        echo "$COUNT: už existuje ($(ls "$SCENES" | grep -c '^synth__' || echo 0) scén)"
         continue
     fi
-    echo "--- генерация $COUNT сцен ---"
+    echo "--- generovanie $COUNT scén ---"
     python -u "$TOOLS/build_synthetic_scenes.py" compose \
         --bank "$BANK" --out "$SCENES" --src-root "$SRC" --count "$COUNT" --seed 0
     python -u "$TOOLS/build_synthetic_scenes.py" sheet \
@@ -54,16 +54,16 @@ for COUNT in "${COUNTS[@]}"; do
 done
 
 echo
-echo "=== 3/3 тайловые наборы ==="
+echo "=== 3/3 dlaždicové sady ==="
 for COUNT in "${COUNTS[@]}"; do
     DS="$PROJECT_DIR/datasets/tiles_synth${COUNT}"
     if [ -f "$DS/data.yaml" ]; then
-        echo "$COUNT: уже есть"
+        echo "$COUNT: už existuje"
         continue
     fi
     EXTRA=()
     [ "$COUNT" -gt 0 ] && EXTRA=(--extra-src-root "$PROJECT_DIR/datasets/synthetic/scenes_${COUNT}")
-    echo "--- сборка tiles_synth${COUNT} ---"
+    echo "--- zostavenie tiles_synth${COUNT} ---"
     python -u "$TOOLS/build_custom_yolo_dataset.py" --tiles \
         --src-root "$SRC" --out-root "$DS" \
         --train 0.8 --val 0.2 --empty-ratio 0.15 --after-negatives 300 \
@@ -71,8 +71,8 @@ for COUNT in "${COUNTS[@]}"; do
 done
 
 echo
-echo "=== сводка ==="
-printf '%-10s %8s %8s %10s %9s\n' 'вариант' 'train' 'val' 'синт.train' 'синт.val'
+echo "=== súhrn ==="
+printf '%-10s %8s %8s %10s %9s\n' 'variant' 'train' 'val' 'synt.train' 'synt.val'
 FAIL=0
 for COUNT in "${COUNTS[@]}"; do
     DS="$PROJECT_DIR/datasets/tiles_synth${COUNT}"
@@ -81,9 +81,9 @@ for COUNT in "${COUNTS[@]}"; do
     ST=$(ls "$DS/images/train" 2>/dev/null | grep -c '^synth__' || true)
     SV=$(ls "$DS/images/val" 2>/dev/null | grep -c '^synth__' || true)
     printf '%-10s %8s %8s %10s %9s\n' "$COUNT" "$TR" "$VA" "$ST" "$SV"
-    # Валидация обязана остаться чисто реальной, иначе метрика меряет сама себя.
-    [ "$SV" -ne 0 ] && { echo "ОШИБКА: утечка синтетики в val у варианта $COUNT"; FAIL=1; }
+    # Validácia musí zostať čisto reálna, inak metrika meria samu seba.
+    [ "$SV" -ne 0 ] && { echo "CHYBA: únik syntetiky do val pri variante $COUNT"; FAIL=1; }
 done
 [ "$FAIL" -eq 0 ] || exit 1
 echo
-echo "подготовка завершена, можно подавать p10_synthetic.sh"
+echo "príprava dokončená, možno zadať p10_synthetic.sh"

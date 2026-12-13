@@ -1,11 +1,11 @@
-"""Отбор кандидатов по ДВУМ метрикам сразу: совпадение масок и качество вердикта.
+"""Výber kandidátov podľa DVOCH metrík naraz: zhoda masiek a kvalita verdiktu.
 
-Зачем: 8 сентября 2026 выяснилось, что метрики расходятся — веса с IoU 0.5101 (+25 %)
-дали сбалансированную точность гибрида 0.733 против 0.772 у прежних. Отбор только
-по IoU ведёт не туда, отбор только по вердикту слеп к качеству масок.
+Prečo: 8. septembra 2026 sa ukázalo, že metriky sa rozchádzajú — váhy s IoU 0.5101 (+25 %)
+dali vyváženú presnosť hybridu 0.733 oproti 0.772 u predchádzajúcich. Výber iba
+podľa IoU vedie zle, výber iba podľa verdiktu je slepý ku kvalite masiek.
 
-Скрипт собирает обе метрики по всем прогонам и строит фронт Парето: кандидаты,
-которых никто не превосходит одновременно по обеим осям.
+Skript zbiera obe metriky zo všetkých behov a stavia Paretov front: kandidáti,
+ktorých nikto neprekonáva súčasne v oboch osiach.
 
     python tools/rank_candidates.py --results-root /mnt/project/.../results
     python tools/rank_candidates.py --results-root ... --hybrid-logs ~/dp/jobs
@@ -19,7 +19,7 @@ from pathlib import Path
 
 
 def read_iou(results_root: Path) -> dict[str, dict]:
-    """Собирает IoU из всех каталогов eval_*/latest/metrics.json."""
+    """Zbiera IoU zo všetkých adresárov eval_*/latest/metrics.json."""
     out: dict[str, dict] = {}
     for d in sorted(results_root.glob("eval_*")):
         mj = d / "latest" / "metrics.json"
@@ -41,8 +41,8 @@ def read_iou(results_root: Path) -> dict[str, dict]:
         if not ious:
             continue
         tag = d.name[len("eval_"):]
-        # Разброс по фолдам важнее среднего: при 52 парах std между фолдами доходит до 0.13,
-        # и кандидаты, различающиеся на 0.05, статистически неразличимы.
+        # Rozptyl po foldoch je dôležitejší než priemer: pri 52 pároch dosahuje std medzi foldmi 0.13,
+        # a kandidáti líšiaci sa o 0.05 sú štatisticky nerozlíšiteľní.
         agg = (methods[0].get("aggregates") or {}).get("iou_across_folds") or {}
         out[tag] = {
             "iou": sum(ious) / len(ious),
@@ -64,7 +64,7 @@ def _median(vals):
 
 
 def read_hybrid(logs_dir: Path) -> dict[str, dict]:
-    """Достаёт сбалансированную точность из логов hybrid_check_*.out."""
+    """Vyberá vyváženú presnosť z logov hybrid_check_*.out."""
     out: dict[str, dict] = {}
     for f in sorted(logs_dir.glob("hybrid_check_*.out")):
         text = f.read_text(encoding="utf-8", errors="ignore")
@@ -82,16 +82,16 @@ def read_hybrid(logs_dir: Path) -> dict[str, dict]:
 
 
 def pareto(rows: list[dict], keys: tuple[str, str], eps: float = 0.01) -> list[dict]:
-    """Кандидаты, которых никто не превосходит по обеим осям ЗАМЕТНО.
+    """Kandidáti, ktorých nikto neprekonáva v oboch osiach VÝRAZNE.
 
-    Допуск обязателен. Без него p4_mix_s0 выбывал из фронта из-за проигрыша
-    в 0.001 сбалансированной точности — при том, что два прогона одной и той же
-    конфигурации, отличающиеся только сидом, расходятся на 0.05-0.08 по IoU.
-    Доминирование в пределах шума измерения — не доминирование, а иллюзия точности.
+    Tolerancia je povinná. Bez nej p4_mix_s0 vypadával z frontu kvôli prehre
+    o 0.001 vyváženej presnosti — pritom dva behy tej istej
+    konfigurácie, líšiace sa iba seedom, sa rozchádzajú o 0.05-0.08 v IoU.
+    Dominancia v rámci šumu merania nie je dominancia, ale ilúzia presnosti.
 
-    Значение по умолчанию 0.01 выбрано с запасом в меньшую сторону: оно на порядок
-    меньше наблюдаемого разброса между сидами, поэтому отбрасывает только явные
-    совпадения, а не реальные различия.
+    Predvolená hodnota 0.01 je zvolená s rezervou nadol: je o rád
+    menšia než pozorovaný rozptyl medzi seedmi, preto zahadzuje iba zjavné
+    zhody, a nie reálne rozdiely.
     """
     front = []
     for a in rows:
@@ -108,17 +108,17 @@ def pareto(rows: list[dict], keys: tuple[str, str], eps: float = 0.01) -> list[d
 
 
 def print_markdown(rows: list[dict], front: set[int]) -> None:
-    """Итоговая таблица в markdown — для главы о результатах."""
+    """Výsledná tabuľka v markdown — pre kapitolu o výsledkoch."""
     print()
-    print("| кандидат | IoU | сбаланс. точность | мс/пара | фронт Парето |")
+    print("| kandidát | IoU | vyváž. presnosť | ms/pár | Paretov front |")
     print("|---|---|---|---|---|")
     for r in sorted(rows, key=lambda x: -x["iou"]):
         print("| `%s` | %.4f | %.3f | %s | %s |" % (
             r["name"], r["iou"], r["balanced"],
             "%.0f" % r["latency"] if r["latency"] else "—",
-            "**да**" if id(r) in front else ""))
+            "**áno**" if id(r) in front else ""))
     print()
-    print("Фронт Парето — кандидаты, которых никто не превосходит по обеим осям сразу.")
+    print("Paretov front — kandidáti, ktorých nikto neprekonáva v oboch osiach naraz.")
 
 
 def main() -> None:
@@ -127,24 +127,24 @@ def main() -> None:
     ap.add_argument("--hybrid-logs", type=Path, default=None)
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--epsilon", type=float, default=0.01,
-                    help="допуск фронта Парето: разница меньше него считается шумом")
+                    help="tolerancia Paretovho frontu: rozdiel menší než ona sa považuje za šum")
     ap.add_argument("--markdown", action="store_true",
-                    help="итоговая таблица в markdown — вставляется в работу как есть")
+                    help="výsledná tabuľka v markdown — vkladá sa do práce tak, ako je")
     ap.add_argument("--only", default=None,
-                    help="подстрока в имени прогона, например v55 — чтобы не смешивать "
-                         "измерения, сделанные разными версиями кода")
+                    help="podreťazec v názve behu, napr. v55 — aby sa nemiešali "
+                         "merania z rôznych verzií kódu")
     args = ap.parse_args()
 
     ious = read_iou(args.results_root)
-    # Числа, полученные разными версиями кода, в одной таблице смешивать нельзя:
-    # до 17.09.2026 оценка шла по 52 парам из 55 и с масками в пониженном разрешении.
+    # Čísla získané rôznymi verziami kódu sa v jednej tabuľke miešať nesmú:
+    # do 17.09.2026 sa hodnotilo po 52 pároch z 55 a s maskami v zníženom rozlíšení.
     if args.only:
         ious = {k: v for k, v in ious.items() if args.only in k}
     hyb = read_hybrid(args.hybrid_logs) if args.hybrid_logs else {}
 
-    print("=== МЕТРИКА 1: совпадение масок (eval_cv) ===")
+    print("=== METRIKA 1: zhoda masiek (eval_cv) ===")
     print("%-26s %8s %16s %6s %7s %8s" % (
-        "прогон", "IoU", "по фолдам ±std", "нулей", "n", "мс/пара"))
+        "beh", "IoU", "po foldoch ±std", "núl", "n", "ms/pár"))
     print("-" * 76)
     for tag, v in sorted(ious.items(), key=lambda kv: -kv[1]["iou"])[: args.top]:
         fold = ("%.4f ±%.4f" % (v["fold_mean"], v["fold_std"])
@@ -153,25 +153,25 @@ def main() -> None:
             tag[:25], v["iou"], fold, v["zeros"], v["n"],
             "%.0f" % v["latency"] if v["latency"] else "—"))
     print()
-    print("std по фолдам показывает, различимы ли кандидаты: разница меньше std — шум.")
+    print("std po foldoch ukazuje, či sú kandidáti rozlíšiteľní: rozdiel menší než std — šum.")
 
     if hyb:
         print()
-        print("=== МЕТРИКА 2: качество вердикта (гибрид) ===")
-        print("%-30s %8s %8s %10s" % ("веса", "полнота", "специф.", "сбаланс."))
+        print("=== METRIKA 2: kvalita verdiktu (hybrid) ===")
+        print("%-30s %8s %8s %10s" % ("váhy", "recall", "špecif.", "vyváž."))
         print("-" * 60)
         for w, v in sorted(hyb.items(), key=lambda kv: -kv[1]["balanced"]):
             print("%-30s %8.3f %8.3f %10.3f" % (w[:29], v["recall"], v["spec"], v["balanced"]))
 
-    # Сопоставление имён: теги оценок обрастают префиксами прогонов (fx_, control_, p1_),
-    # а веса называются <имя>_best.pt. Сводим по общему ядру имени.
+    # Priraďovanie názvov: tagy hodnotení obrastajú prefixmi behov (fx_, control_, p1_),
+    # a váhy sa volajú <názov>_best.pt. Zjednocujeme podľa spoločného jadra názvu.
     def core(name: str) -> str:
         n = name.replace(".pt", "")
         for pref in ("fx_", "fixed_", "eval_"):
             if n.startswith(pref):
                 n = n[len(pref):]
-        # _v55 — метка пересчёта на исправленном коде (55 пар вместо 52); к весам
-        #        она не относится, поэтому при сведении имён снимается.
+        # _v55 — značka prepočtu na opravenom kóde (55 párov namiesto 52); k váham
+        #        sa nevzťahuje, preto sa pri zjednocovaní názvov odstraňuje.
         for suf in ("_best", "_fixed", "_pinned", "_v55"):
             if n.endswith(suf):
                 n = n[: -len(suf)]
@@ -185,7 +185,7 @@ def main() -> None:
         hit = hyb_by_core.get(c)
         if hit is None:
             continue
-        if c in seen:      # одни и те же веса оценены несколько раз — берём лучший прогон
+        if c in seen:      # tie isté váhy boli vyhodnotené viackrát — berieme najlepší beh
             continue
         seen.add(c)
         rows.append({"name": tag, "weights": hit[0], "iou": v["iou"],
@@ -193,24 +193,24 @@ def main() -> None:
 
     if rows:
         print()
-        print("=== ОБЕ МЕТРИКИ СРАЗУ ===")
-        print("%-28s %8s %10s %8s  %s" % ("кандидат", "IoU", "сбаланс.", "мс/пара", "фронт Парето"))
+        print("=== OBE METRIKY NARAZ ===")
+        print("%-28s %8s %10s %8s  %s" % ("kandidát", "IoU", "vyváž.", "ms/pár", "Paretov front"))
         print("-" * 72)
         front = {id(r) for r in pareto(rows, ("iou", "balanced"), args.epsilon)}
         for r in sorted(rows, key=lambda x: -(x["iou"] + x["balanced"])):
             print("%-28s %8.4f %10.3f %8s  %s" % (
                 r["name"][:27], r["iou"], r["balanced"],
                 "%.0f" % r["latency"] if r["latency"] else "—",
-                "ДА" if id(r) in front else ""))
+                "ÁNO" if id(r) in front else ""))
         print()
-        print("Фронт Парето — кандидаты, которых никто не превосходит по обеим осям сразу.")
-        print("Допуск %.3f: разница меньше него — шум, а не превосходство." % args.epsilon)
-        print("Выбор внутри фронта — решение о том, что важнее: маски или вердикт.")
+        print("Paretov front — kandidáti, ktorých nikto neprekonáva v oboch osiach naraz.")
+        print("Tolerancia %.3f: rozdiel menší než ona — šum, nie prevaha." % args.epsilon)
+        print("Výber vnútri frontu — rozhodnutie o tom, čo je dôležitejšie: masky alebo verdikt.")
         if args.markdown:
             print_markdown(rows, front)
     else:
         print()
-        print("Пар «IoU + вердикт» пока нет: гибрид посчитан не для тех весов, что оценены eval_cv.")
+        print("Párov «IoU + verdikt» zatiaľ nie je: hybrid sa nepočítal pre tie váhy, ktoré vyhodnotil eval_cv.")
 
 
 if __name__ == "__main__":

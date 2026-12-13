@@ -1,13 +1,13 @@
-"""Конвертация внешних наборов в YOLO-seg формат с единым классом «мусор».
+"""Konverzia externých datasetov do formátu YOLO-seg s jednou triedou «odpad».
 
-Зачем единый класс: наш детектор обучается как одноклассовый (`trash`), а внешние наборы
-размечены по-своему — DWSD различает 14 материалов, BePLi свои категории. Для дообучения
-нас интересует «мусор против фона», поэтому все классы сводятся в один. Схема взята из
-detect-waste, где аннотации восьми наборов сведены к бинарному `litter`.
+Prečo jedna trieda: náš detektor sa trénuje ako jednotriedny (`trash`), ale externé datasety
+sú označené po svojom — DWSD rozlišuje 14 materiálov, BePLi má vlastné kategórie. Pre doladenie
+nás zaujíma «odpad oproti pozadiu», preto sa všetky triedy zlučujú do jednej. Schéma je prevzatá z
+detect-waste, kde sú anotácie ôsmich datasetov zjednotené do binárnej `litter`.
 
-Поддерживаемые источники:
-  dwsd  — маски PNG в оттенках серого, значение пикселя = номер класса (0 = фон)
-  masks — то же, но произвольный каталог с парами Image/Mask
+Podporované zdroje:
+    dwsd  — masky PNG v odtieňoch sivej, hodnota pixelu = číslo triedy (0 = pozadie)
+    masks — to isté, ale ľubovoľný adresár s pármi Image/Mask
 
     python tools/convert_external_dataset.py --source dwsd \\
         --root datasets/external/DSWD --out datasets/external/dwsd_yolo
@@ -26,7 +26,7 @@ import yaml
 
 
 def mask_to_polygons(binary: np.ndarray, min_area: int) -> list[list[tuple[float, float]]]:
-    """Контуры бинарной маски -> полигоны. Та же логика, что в build_custom_yolo_dataset."""
+    """Kontúry binárnej masky -> polygóny. Rovnaká logika ako v build_custom_yolo_dataset."""
     contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     out = []
     for c in contours:
@@ -53,7 +53,7 @@ def write_label(path: Path, polys, w: int, h: int) -> None:
 
 def convert_pairs(img_dir: Path, mask_dir: Path, out_root: Path, split: str,
                   min_area: int, jpeg_quality: int) -> tuple[int, int, int]:
-    """Возвращает (записано, объектов, пропущено)."""
+    """Vracia (zapísané, objektov, preskočené)."""
     (out_root / "images" / split).mkdir(parents=True, exist_ok=True)
     (out_root / "labels" / split).mkdir(parents=True, exist_ok=True)
 
@@ -61,8 +61,8 @@ def convert_pairs(img_dir: Path, mask_dir: Path, out_root: Path, split: str,
                     if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg"})
     written = objects = skipped = 0
 
-    # Маски именуются иначе, чем изображения (img_0.png -> mask_0.png), поэтому
-    # сопоставляем по числовому хвосту имени, а не по полному совпадению.
+    # Masky sa pomenúvajú inak než obrázky (img_0.png -> mask_0.png), preto
+    # priraďujeme podľa číselného konca názvu, nie podľa úplnej zhody.
     masks_by_key: dict[str, Path] = {}
     for m in mask_dir.iterdir():
         if not m.is_file():
@@ -85,7 +85,7 @@ def convert_pairs(img_dir: Path, mask_dir: Path, out_root: Path, split: str,
         if mask.shape[:2] != image.shape[:2]:
             mask = cv2.resize(mask, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_NEAREST)
 
-        # Все ненулевые классы -> один класс «мусор».
+        # Všetky nenulové triedy -> jedna trieda «odpad».
         binary = (mask > 0).astype(np.uint8) * 255
         polys = mask_to_polygons(binary, min_area)
         if not polys:
@@ -104,18 +104,18 @@ def convert_pairs(img_dir: Path, mask_dir: Path, out_root: Path, split: str,
 
 
 def _rle_to_polys(seg, width: int, height: int, min_area: int) -> list[list[float]]:
-    """RLE-маска COCO -> нормированные полигоны.
+    """RLE maska COCO -> normalizované polygóny.
 
-    BePLi v2 хранит ВСЕ 118 572 аннотации в RLE, а не полигонами — первый прогон
-    конвертера из-за этого дал ноль объектов. Декодирование сжатого RLE делает
-    pycocotools; писать свой декодер незачем, пакет маленький и нужен только здесь.
+    BePLi v2 ukladá VŠETKÝCH 118 572 anotácií v RLE, nie polygónmi — prvý beh
+    konvertora preto dal nula objektov. Dekódovanie komprimovaného RLE robí
+    pycocotools; písať vlastný dekodér netreba, balík je malý a potrebný iba tu.
     """
     try:
         from pycocotools import mask as mask_utils
     except ImportError:
         return []
     rle = seg
-    if isinstance(seg.get("counts"), list):        # несжатый RLE
+    if isinstance(seg.get("counts"), list):        # nekomprimovaný RLE
         rle = mask_utils.frPyObjects(seg, height, width)
     binary = mask_utils.decode(rle)
     if binary.ndim == 3:
@@ -140,7 +140,7 @@ def _rle_to_polys(seg, width: int, height: int, min_area: int) -> list[list[floa
 
 def _poly_from_segmentation(seg, width: int, height: int,
                             min_area: int = 0) -> list[list[float]]:
-    """Полигоны из поля COCO `segmentation`; RLE декодируется через pycocotools."""
+    """Polygóny z poľa COCO `segmentation`; RLE sa dekóduje cez pycocotools."""
     if isinstance(seg, dict):
         return _rle_to_polys(seg, width, height, min_area)
     out: list[list[float]] = []
@@ -160,22 +160,22 @@ def _poly_from_segmentation(seg, width: int, height: int,
 
 def convert_coco(root: Path, out_root: Path, val_ratio: float, min_area: int,
                  jpeg_quality: int, seed: int, max_images: int | None) -> None:
-    """COCO instance segmentation -> YOLO-seg, все классы сводятся в один `trash`."""
+    """COCO instance segmentation -> YOLO-seg, všetky triedy sa zlučujú do jednej `trash`."""
     anns = sorted(root.rglob("*.json"))
     if not anns:
-        raise SystemExit("не найден JSON с аннотациями под %s" % root)
-    # Берём самый крупный JSON: рядом обычно лежат мелкие служебные файлы.
+        raise SystemExit("JSON s anotáciami sa nenašiel pod %s" % root)
+    # Berieme najväčší JSON: vedľa zvyčajne ležia drobné pomocné súbory.
     ann_path = max(anns, key=lambda p: p.stat().st_size)
-    print("аннотации: %s (%.1f МБ)" % (ann_path, ann_path.stat().st_size / 1e6))
+    print("anotácie: %s (%.1f MB)" % (ann_path, ann_path.stat().st_size / 1e6))
     data = json.loads(ann_path.read_text(encoding="utf-8"))
 
     images = {img["id"]: img for img in data.get("images", [])}
     by_image: dict[int, list] = {}
     for a in data.get("annotations", []):
         by_image.setdefault(a["image_id"], []).append(a)
-    print("изображений в аннотациях: %d, аннотаций: %d" % (len(images), sum(len(v) for v in by_image.values())))
+    print("obrázkov v anotáciách: %d, anotácií: %d" % (len(images), sum(len(v) for v in by_image.values())))
 
-    # Разыскиваем файлы по имени: в архиве картинки могут лежать глубже, чем указано.
+    # Súbory hľadáme podľa názvu: v archíve môžu byť obrázky hlbšie, než je uvedené.
     files_by_name: dict[str, Path] = {}
     for f in root.rglob("*"):
         if f.is_file() and f.suffix.lower() in {".png", ".jpg", ".jpeg"}:
@@ -210,8 +210,8 @@ def convert_coco(root: Path, out_root: Path, val_ratio: float, min_area: int,
 
         lines = []
         for a in by_image[image_id]:
-            # Порог по площади проверяем ПОСЛЕ декодирования: поле `area` в COCO
-            # у части наборов заполнено иначе, чем площадь маски в пикселях.
+            # Prah plochy kontrolujeme PO dekódovaní: pole `area` v COCO
+            # je pri časti datasetov vyplnené inak než plocha masky v pixeloch.
             polys = _poly_from_segmentation(a.get("segmentation"), w, h, min_area)
             if not polys:
                 if isinstance(a.get("segmentation"), dict):
@@ -240,13 +240,13 @@ def convert_coco(root: Path, out_root: Path, val_ratio: float, min_area: int,
     }
     (out_root / "data.yaml").write_text(yaml.safe_dump(data_yaml, sort_keys=False), encoding="utf-8")
     print()
-    print("ИТОГО: %d изображений, %d объектов" % (written, objects))
-    print("пропущено: не удалось декодировать RLE %d, пустых/мелких %d, файл не найден %d"
+    print("SPOLU: %d obrázkov, %d objektov" % (written, objects))
+    print("preskočené: nepodarilo sa dekódovať RLE %d, prázdnych/malých %d, súbor nenájdený %d"
           % (skipped_rle, skipped_small, missing))
     if skipped_rle and not written:
-        print("ВНИМАНИЕ: не декодирован ни один RLE — установите pycocotools")
+        print("POZOR: nedekódoval sa ani jeden RLE — nainštalujte pycocotools")
     if written:
-        print("объектов на изображение: %.1f" % (objects / written))
+        print("objektov na obrázok: %.1f" % (objects / written))
     print("data.yaml -> %s" % (out_root / "data.yaml"))
 
 
@@ -257,10 +257,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-area", type=int, default=50)
     ap.add_argument("--jpeg-quality", type=int, default=95)
-    ap.add_argument("--val-ratio", type=float, default=0.1, help="только для --source coco")
+    ap.add_argument("--val-ratio", type=float, default=0.1, help="iba pre --source coco")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-images", type=int, default=None,
-                    help="ограничить число изображений (быстрая проверка конвертера)")
+                    help="obmedziť počet obrázkov (rýchla kontrola konvertora)")
     args = ap.parse_args()
 
     if args.source == "coco":
@@ -278,11 +278,11 @@ def main() -> None:
         base = args.root / src_split if src_split else args.root
         img_dir, mask_dir = base / "Image", base / "Mask"
         if not (img_dir.is_dir() and mask_dir.is_dir()):
-            print("пропуск %s: нет Image/Mask" % base)
+            print("preskočené %s: chýba Image/Mask" % base)
             continue
         w, o, s = convert_pairs(img_dir, mask_dir, args.out, dst_split,
                                 args.min_area, args.jpeg_quality)
-        print("%-6s -> %-6s: записано %d, объектов %d, пропущено %d" % (
+        print("%-6s -> %-6s: zapísané %d, objektov %d, preskočené %d" % (
             src_split or ".", dst_split, w, o, s))
         total_w += w
         total_o += o
@@ -296,10 +296,10 @@ def main() -> None:
     }
     (args.out / "data.yaml").write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     print()
-    print("ИТОГО: %d изображений, %d объектов, пропущено %d" % (total_w, total_o, total_s))
+    print("SPOLU: %d obrázkov, %d objektov, preskočené %d" % (total_w, total_o, total_s))
     print("data.yaml -> %s" % (args.out / "data.yaml"))
     if total_w:
-        print("объектов на изображение: %.1f" % (total_o / total_w))
+        print("objektov na obrázok: %.1f" % (total_o / total_w))
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ DEFAULT_EFFICIENTNET_WEIGHTS_PATH = Path(__file__).resolve().parent.parent.paren
 
 
 def _env_int(name: str, default: int) -> int:
-    """Целое из окружения; при мусоре — значение по умолчанию."""
+    """Celé číslo z prostredia; pri nezmysle vráti predvolenú hodnotu."""
     raw = os.environ.get(name)
     if raw is None or not raw.strip():
         return default
@@ -53,7 +53,7 @@ def _env_int(name: str, default: int) -> int:
 
 
 def _env_scales(name: str, default: tuple[float, ...]) -> tuple[float, ...]:
-    """Масштабы кропов из окружения: "0.34,0.64". Пустая строка = один масштаб."""
+    """Mierky orezov z prostredia: "0.34,0.64". Prázdny reťazec = jedna mierka."""
     raw = os.environ.get(name)
     if raw is None or not raw.strip():
         return default
@@ -96,10 +96,10 @@ EFFICIENTNET_CLS_CONFIG = {
     "proxy_entropy_weight": 0.25,
     # Multi-crop aggregation for local trash evidence.
     #
-    # Цена: до 15 кропов в 4 масштабах на КАЖДЫЙ снимок, то есть до 30 прогонов
-    # сети на пару. Это вторая по величине статья расхода после детектора.
-    # Переопределения нужны, чтобы измерить, сколько кропов реально влияет на
-    # вердикт, а не гадать — см. jobs/p18_effnet_crops.sh.
+    # Cena: až 15 orezov v 4 mierkach na KAŽDÝ snímok, teda až 30 priechodov
+    # siete na pár. Je to druhá najväčšia nákladová položka po detektore.
+    # Prepísania sú potrebné na zmeranie, koľko orezov reálne ovplyvňuje
+    # verdikt, namiesto hádania — pozri jobs/p18_effnet_crops.sh.
     "score_crop_scale": 0.48,
     "score_crop_scales": _env_scales("EFFNET_CROP_SCALES", (0.22, 0.34, 0.48, 0.64)),
     "score_crop_min_side": 60,

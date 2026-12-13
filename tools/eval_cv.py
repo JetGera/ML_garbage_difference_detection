@@ -174,10 +174,10 @@ def _pair_source_id(pair_id: str) -> str:
     return match.group(1) if match else pair_id.strip()
 
 
-# Маску пишет тот же прогон, что её сейчас читает. На сетевой ФС кластера (Lustre)
-# запись не всегда видна следующему же чтению: наблюдались "libpng error: bad adaptive
-# filter value" и "Read Error", после которых пара молча выпадала из среднего
-# (n=51 вместо 52 между одинаковыми прогонами). Короткий повтор закрывает гонку.
+# Masku zapisuje ten istý beh, ktorý ju teraz číta. Na sieťovom FS klastra (Lustre)
+# zápis nie je vždy viditeľný hneď nasledujúcemu čítaniu: pozorované boli "libpng error: bad adaptive
+# filter value" a "Read Error", po ktorých pár ticho vypadol z priemeru
+# (n=51 namiesto 52 medzi rovnakými behmi). Krátke zopakovanie uzatvára race.
 _MASK_READ_RETRIES = 3
 _MASK_READ_BACKOFF_S = 0.25
 
@@ -201,11 +201,11 @@ def _load_mask(path: Path, shape: tuple[int, int]) -> np.ndarray | None:
 
 
 def _extract_predicted_mask(result, gt_shape: tuple[int, int]) -> tuple[np.ndarray | None, str | None, str]:
-    """Маска, ключ артефакта и ПРИЧИНА неудачи.
+    """Maska, kľúč artefaktu a DÔVOD zlyhania.
 
-    Причина обязательна: "метод не выдал маску" и "файл маски не прочитался" —
-    разные события, а в среднем IoU они выглядели одинаково (пара просто исчезала).
-    Без различения нельзя понять, упало качество или потерялось измерение.
+    Dôvod je povinný: "metóda nevydala masku" a "súbor masky sa neprečítal" —
+    sú rôzne udalosti, a v priemernom IoU vyzerali rovnako (pár jednoducho zmizol).
+    Bez rozlíšenia sa nedá pochopiť, či klesla kvalita, alebo sa stratilo meranie.
     """
     saw_path = False
     unreadable: list[str] = []
@@ -215,16 +215,16 @@ def _extract_predicted_mask(result, gt_shape: tuple[int, int]) -> tuple[np.ndarr
             continue
         path = Path(path)
         if not path.exists():
-            unreadable.append("%s: файла нет" % key)
+            unreadable.append("%s: súbor neexistuje" % key)
             continue
         saw_path = True
         mask = _load_mask(path, gt_shape)
         if mask is not None:
             return mask, key, "ok"
-        unreadable.append("%s: не читается (%s)" % (key, path.name))
+        unreadable.append("%s: nečitateľné (%s)" % (key, path.name))
     if unreadable:
         return None, None, "; ".join(unreadable)
-    return None, None, ("артефакт маски не заявлен" if not saw_path else "неизвестно")
+    return None, None, ("artefakt masky nebol deklarovaný" if not saw_path else "neznáme")
 
 
 def _pixel_metrics(gt: np.ndarray, pred: np.ndarray) -> dict[str, float]:
@@ -296,10 +296,10 @@ def _aggregate(entries: list[dict[str, Any]], folds: int) -> dict[str, Any]:
     }
 
 
-# Веса методов подставляются переменными окружения (YOLO26_SEG_WEIGHTS,
-# CHANGEFORMER_WEIGHTS, SIAMESE_UNET_WEIGHTS), поэтому по одному лишь файлу
-# результата раньше нельзя было сказать, какой чекпоинт его породил. Для работы,
-# где сравниваются десятки прогонов, это дыра: числа без происхождения непроверяемы.
+# Váhy metód sa dosadzujú premennými prostredia (YOLO26_SEG_WEIGHTS,
+# CHANGEFORMER_WEIGHTS, SIAMESE_UNET_WEIGHTS), preto podľa samotného súboru
+# výsledku sa predtým nedalo povedať, aký checkpoint ho vyprodukoval. Pre prácu,
+# kde sa porovnávajú desiatky behov, je to diera: čísla bez pôvodu sú neoveriteľné.
 _WEIGHTS_ENV_VARS = (
     "YOLO26_SEG_WEIGHTS",
     "CHANGEFORMER_WEIGHTS",
@@ -309,7 +309,7 @@ _WEIGHTS_ENV_VARS = (
 
 
 def _runner_provenance(runner) -> dict[str, Any]:
-    """Что именно загружено: путь к весам плюс относящиеся к делу переменные окружения."""
+    """Čo presne je načítané: cesta k váham plus relevantné premenné prostredia."""
     weights = getattr(runner, "weights_path", None)
     out: dict[str, Any] = {"weights_path": str(weights) if weights else None}
     env = {name: os.environ[name] for name in _WEIGHTS_ENV_VARS if os.environ.get(name)}
@@ -528,15 +528,15 @@ def main() -> None:
         lat_txt = f", {lat['mean']:.0f}ms/pair" if lat["mean"] is not None else ""
         print(f"  {payload['method_id']:>22}: {iou_txt}{unseen_txt}{lat_txt}")
 
-        # Число пар в среднем обязано совпадать с числом найденных пар. Расхождение
-        # раньше проходило незамеченным и делало прогоны несравнимыми между собой:
-        # среднее по 51 паре и по 52 — это разные числа при одних и тех же весах.
+        # Počet párov v priemere sa musí zhodovať s počtom nájdených párov. Nezhoda
+        # predtým prešla bez povšimnutia a robila behy navzájom neporovnateľnými:
+        # priemer cez 51 párov a cez 52 sú rôzne čísla pri rovnakých váhach.
         missing = [e for e in payload.get("entries", []) if not e.get("pixel_metrics")]
         if missing:
-            print(f"  {'':>22}  ВНИМАНИЕ: без маски {len(missing)} из {len(pairs)} пар — "
-                  f"среднее посчитано не по всем")
+            print(f"  {'':>22}  POZOR: bez masky {len(missing)} z {len(pairs)} párov — "
+                  f"priemer nie je spočítaný zo všetkých")
             for e in missing[:5]:
-                reason = e.get("mask_status") or e.get("error") or "причина не записана"
+                reason = e.get("mask_status") or e.get("error") or "dôvod nezaznamenaný"
                 print(f"  {'':>22}    {e['pair_id']}: {reason}")
 
     print(f"\nSaved to {out_dir} (and {latest})")

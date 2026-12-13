@@ -1,15 +1,15 @@
 #!/bin/bash
-# P4: дообучение с внешним набором DWSD (улицы/парки, 700 фото, 3813 объектов).
+# P4: dotrénovanie s externou sadou DWSD (ulice/parky, 700 fotiek, 3813 objektov).
 #
-# Почему это перспективнее смены архитектуры: сравнение размеров m/l/x показало,
-# что разброс между запусками (0.074) сопоставим с разницей между размерами (0.019-0.073).
-# Упираемся не в ёмкость сети, а в количество размеченных сцен — у нас 568 объектов
-# на 224 тайлах. DWSD добавляет 3813 объектов того же домена, в 6.7 раза больше.
+# Prečo je to perspektívnejšie než zmena architektúry: porovnanie veľkostí m/l/x ukázalo,
+# že rozptyl medzi behmi (0.074) je porovnateľný s rozdielom medzi veľkosťami (0.019-0.073).
+# Narážame nie na kapacitu siete, ale na počet označených scén — máme 568 objektov
+# na 224 dlaždiciach. DWSD pridáva 3813 objektov tej istej domény, 6.7-krát viac.
 #
-# ⚠️ Риск, который надо измерить, а не предполагать: изображения DWSD приведены к 448x448,
-# а мы работаем с тайлами 1280 в нативном разрешении. Это ровно то рассогласование
-# масштабов, из-за которого затевался тайлинг. Поэтому вариант «только DWSD» тоже считаем —
-# если он окажется плохим, значит домен не переносится и подмешивать нельзя.
+# ⚠️ Riziko, ktoré treba zmerať, a nie predpokladať: obrázky DWSD sú zmenšené na 448x448,
+# a my pracujeme s dlaždicami 1280 v natívnom rozlíšení. Je to presne ten nesúlad
+# mierok, kvôli ktorému sa dlaždicovanie začalo. Preto počítame aj variant «len DWSD» —
+# ak dopadne zle, doména sa neprenáša a primiešavať sa nesmie.
 #
 #   sbatch --array=0-5%2 ~/dp/jobs/p4_external.sh
 
@@ -34,18 +34,18 @@ EXT="$PROJECT_DIR/datasets/external/dwsd_yolo"
 MIX="$PROJECT_DIR/datasets/mix_ours_dwsd"
 RUNS="$PROJECT_DIR/results/runs"
 
-# 3 варианта x 2 сида. Размер l — победитель сравнения размеров.
+# 3 varianty x 2 sidy. Veľkosť l — víťaz porovnania veľkostí.
 VARIANTS=(ours_only mix ext_only)
 V_I=$(( I / 2 ))
 SEED=$(( I % 2 ))
 V="${VARIANTS[$V_I]}"
 NAME="p4_${V}_s${SEED}"
 
-# Смешанный набор собираем один раз: копии наших тайлов + внешние изображения.
-# Проверочная часть берётся ТОЛЬКО из наших данных — иначе метрика будет мерить
-# качество на чужом домене, а нас интересует свой.
+# Zmiešanú sadu zostavujeme raz: kópie našich dlaždíc + externé obrázky.
+# Validačná časť sa berie LEN z našich dát — inak bude metrika merať
+# kvalitu na cudzej doméne, a nás zaujíma vlastná.
 if [ "$V" = "mix" ] && [ ! -f "$MIX/data.yaml" ]; then
-    echo "--- собираю смешанный набор ---"
+    echo "--- zostavujem zmiešanú sadu ---"
     for sp in train val; do
         mkdir -p "$MIX/images/$sp" "$MIX/labels/$sp"
     done
@@ -53,7 +53,7 @@ if [ "$V" = "mix" ] && [ ! -f "$MIX/data.yaml" ]; then
     cp "$OURS"/labels/train/* "$MIX/labels/train/" 2>/dev/null || true
     cp "$EXT"/images/train/* "$MIX/images/train/" 2>/dev/null || true
     cp "$EXT"/labels/train/* "$MIX/labels/train/" 2>/dev/null || true
-    # val — только наш домен
+    # val — len naša doména
     cp "$OURS"/images/val/* "$MIX/images/val/" 2>/dev/null || true
     cp "$OURS"/labels/val/* "$MIX/labels/val/" 2>/dev/null || true
     python - "$MIX" <<'PY'
@@ -63,7 +63,7 @@ root = Path(sys.argv[1])
 (root / "data.yaml").write_text(yaml.safe_dump({
     "path": str(root), "train": "images/train", "val": "images/val",
     "names": {0: "trash"}}, sort_keys=False), encoding="utf-8")
-print("data.yaml готов")
+print("data.yaml pripravený")
 PY
     echo "train: $(ls "$MIX/images/train" | wc -l), val: $(ls "$MIX/images/val" | wc -l)"
 fi
@@ -74,8 +74,8 @@ case "$V" in
     ext_only)  DATA="$EXT/data.yaml" ;;
 esac
 
-echo "=== $NAME | набор: $DATA ==="
-[ -f "$DATA" ] || { echo "ОШИБКА: нет $DATA"; exit 1; }
+echo "=== $NAME | sada: $DATA ==="
+[ -f "$DATA" ] || { echo "CHYBA: chýba $DATA"; exit 1; }
 grep -c "" "$DATA" >/dev/null
 
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
@@ -90,6 +90,6 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 BEST="$RUNS/$NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${NAME}_best.pt"
-    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "лучший mAP50(M)=%.4f на эпохе %s\n", m, e}' \
+    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "najlepší mAP50(M)=%.4f na epoche %s\n", m, e}' \
         "$RUNS/$NAME/results.csv"
 fi

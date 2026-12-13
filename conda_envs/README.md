@@ -1,11 +1,11 @@
 # Conda environment
 
-Папка содержит единственный файл `base.yml` — полное окружение для всех методов проекта.
+Priečinok obsahuje jediný súbor `base.yml` — úplné prostredie pre všetky metódy projektu.
 
-## Архитектура (Simplified: Base Only)
+## Architektúra (Simplified: Base Only)
 
-### base.yml — единственное окружение
-Содержит **все зависимости** для работы со всеми методами:
+### base.yml — jediné prostredie
+Obsahuje **všetky závislosti** pre prácu so všetkými metódami:
 
 **Python & Core:**
 - python=3.11, pip

@@ -1,8 +1,8 @@
-# ВНИМАНИЕ: версии закреплены намеренно.
-# 7 сентября 2026 незакреплённые ultralytics и opencv поставились на кластере свежее
-# локальных (8.4.142 и 5.0.0 против 8.4.53 и 4.13.0), и те же веса дали IoU 0.175
-# вместо 0.383 — результаты стали несравнимы. Менять версии только осознанно,
-# с перепроверкой eval_cv на контрольных весах.
+# POZOR: verzie sú zafixované zámerne.
+# 7. septembra 2026 sa nezafixované ultralytics a opencv nainštalovali na klastri novšie
+# ako lokálne (8.4.142 a 5.0.0 oproti 8.4.53 a 4.13.0) a tie isté váhy dali IoU 0.175
+# namiesto 0.383 — výsledky sa stali neporovnateľnými. Verzie meniť len vedome,
+# s opätovnou kontrolou eval_cv na kontrolných váhach.
 
 name: projekt-base
 

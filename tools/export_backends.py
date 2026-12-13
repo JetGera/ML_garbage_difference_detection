@@ -1,22 +1,22 @@
-"""Экспорт весов детектора в переносимый ONNX и в TensorRT-движок под конкретную карту.
+"""Export váh detektora do prenosného ONNX a do TensorRT engine pre konkrétnu kartu.
 
-Зачем два формата, а не один:
-  ONNX   — переносим между машинами и версиями драйвера. Это то, что можно увезти
-           с кластера на ноутбук с 8 ГБ VRAM.
-  engine — TensorRT, собирается ПОД КОНКРЕТНУЮ карту и версию TensorRT. Движок,
-           собранный на H200, на RTX 4060 не запустится: его надо пересобрать
-           локально из того же ONNX. Поэтому на кластере он нужен только для
-           таблицы «модель x бэкенд x время x IoU» в главе об оптимизации.
+Prečo dva formáty, a nie jeden:
+    ONNX   — prenosný medzi strojmi a verziami ovládača. Dá sa odviezť
+                      z klastra na notebook s 8 GB VRAM.
+    engine — TensorRT, zostavuje sa PRE KONKRÉTNU kartu a verziu TensorRT. Engine
+                      zostavený na H200 sa na RTX 4060 nespustí: treba ho prebudovať
+                      lokálne z toho istého ONNX. Preto je na klastri potrebný iba pre
+                      tabuľku «model x backend x čas x IoU» v kapitole o optimalizácii.
 
-Два параметра, без которых движок молча не работает на наших данных:
-  dynamic=True — пайплайн шлёт тайлы пачками по `tile_batch_size`, и последняя
-                 пачка почти всегда неполная;
-  batch=N      — верхний предел пачки в профиле движка. Без него профиль строится
-                 под одну картинку, и ВСЕ сцены с тайлингом падают с IndexError,
-                 а мелкие проходят — ошибка выглядит как «работает через раз».
+Dva parametre, bez ktorých engine na našich dátach ticho nefunguje:
+    dynamic=True — pipeline posiela dlaždice po dávkach `tile_batch_size` a posledná
+                                  dávka je takmer vždy neúplná;
+    batch=N      — horná hranica dávky v profile enginu. Bez nej sa profil stavia
+                                  pre jeden obrázok a VŠETKY scény s dlaždicovaním padajú na IndexError,
+                                  kým malé prejdú — chyba vyzerá ako «funguje cez raz».
 
     python tools/export_backends.py --weights weights/p2_c6_s1_best.pt --formats onnx engine
-    python tools/export_backends.py --weights ... --formats onnx --no-half   # для CPU
+        python tools/export_backends.py --weights ... --formats onnx --no-half   # pre CPU
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def human_size(path: Path) -> str:
     if not path.exists():
         return "—"
     mb = path.stat().st_size / 1_000_000
-    return "%.1f МБ" % mb
+    return "%.1f MB" % mb
 
 
 def main() -> None:
@@ -40,18 +40,18 @@ def main() -> None:
     ap.add_argument("--weights", type=Path, required=True)
     ap.add_argument("--formats", nargs="+", default=["onnx"],
                     choices=["onnx", "engine", "torchscript"])
-    ap.add_argument("--imgsz", type=int, default=1280, help="равен tile_size пайплайна")
-    ap.add_argument("--no-half", action="store_true", help="fp32 вместо fp16")
+    ap.add_argument("--imgsz", type=int, default=1280, help="rovná sa tile_size pipeline")
+    ap.add_argument("--no-half", action="store_true", help="fp32 namiesto fp16")
     ap.add_argument("--no-dynamic", action="store_true",
-                    help="фиксированный батч (неполная пачка тайлов тогда упадёт)")
-    ap.add_argument("--workspace", type=int, default=8, help="ГБ под сборку TensorRT")
+                    help="fixná dávka (neúplná dávka dlaždíc potom padne)")
+    ap.add_argument("--workspace", type=int, default=8, help="GB na zostavenie TensorRT")
     ap.add_argument("--batch", type=int, default=4,
-                    help="максимальный батч в профиле движка; должен быть НЕ МЕНЬШЕ "
-                         "tile_batch_size пайплайна, иначе тайлы падают пачкой")
+                    help="maximálna dávka v profile enginu; musí byť NIE MENEJ ako "
+                         "tile_batch_size pipeline, inak dlaždice padajú dávkou")
     args = ap.parse_args()
 
     if not args.weights.exists():
-        raise SystemExit("нет файла весов: %s" % args.weights)
+        raise SystemExit("súbor váh neexistuje: %s" % args.weights)
 
     from ultralytics import YOLO
 
@@ -59,7 +59,7 @@ def main() -> None:
     dynamic = not args.no_dynamic
 
     print("=" * 70)
-    print("ЭКСПОРТ %s" % args.weights.name)
+    print("EXPORT %s" % args.weights.name)
     print("  imgsz=%d  half=%s  dynamic=%s  batch=%d" % (args.imgsz, half, dynamic, args.batch))
     print("=" * 70)
 
@@ -67,9 +67,9 @@ def main() -> None:
     for fmt in args.formats:
         print()
         print("--- %s ---" % fmt)
-        # Модель перезагружается на каждый формат: экспорт мутирует состояние
-        # (Ultralytics подменяет модуль на экспортированный), и второй экспорт
-        # из того же объекта отдаёт уже сконвертированную сеть.
+        # Model sa načíta znova pre každý formát: export mení stav
+        # (Ultralytics nahrádza modul exportovaným), a druhý export
+        # z toho istého objektu vydá už skonvertovanú sieť.
         model = YOLO(str(args.weights))
         t0 = time.perf_counter()
         try:
@@ -79,11 +79,11 @@ def main() -> None:
                 "half": half,
                 "dynamic": dynamic,
                 "simplify": True,
-                # Профиль движка задаётся при сборке. Замер 17.09.2026: движок,
-                # собранный без batch, принимал только одну картинку за раз, и
-                # ВСЕ 38 сцен с тайлингом падали с IndexError, а 17 мелких (без
-                # тайлинга) проходили. dynamic=True этого не покрывает — нужен
-                # явный верхний предел батча.
+                # Profil enginu sa zadáva pri zostavení. Meranie 17.09.2026: engine
+                # zostavený bez batch prijímal iba jeden obrázok naraz a
+                # VŠETKÝCH 38 scén s dlaždicovaním padalo na IndexError, kým 17 malých (bez
+                # dlaždicovania) prešlo. dynamic=True to nepokrýva — treba
+                # explicitnú hornú hranicu dávky.
                 "batch": args.batch,
             }
             if fmt == "engine":
@@ -91,21 +91,21 @@ def main() -> None:
             out = model.export(**kwargs)
             elapsed = time.perf_counter() - t0
             out_path = Path(str(out))
-            print("готово за %.0f с -> %s (%s)" % (elapsed, out_path, human_size(out_path)))
-            results.append((fmt, str(out_path), human_size(out_path), "%.0f с" % elapsed))
+            print("hotovo za %.0f s -> %s (%s)" % (elapsed, out_path, human_size(out_path)))
+            results.append((fmt, str(out_path), human_size(out_path), "%.0f s" % elapsed))
         except Exception as exc:
             elapsed = time.perf_counter() - t0
-            print("ОШИБКА через %.0f с: %s: %s" % (elapsed, type(exc).__name__, exc))
-            results.append((fmt, "—", "—", "ошибка: %s" % type(exc).__name__))
+            print("CHYBA po %.0f s: %s: %s" % (elapsed, type(exc).__name__, exc))
+            results.append((fmt, "—", "—", "chyba: %s" % type(exc).__name__))
 
     print()
-    print("%-12s %-46s %10s %10s" % ("формат", "файл", "размер", "сборка"))
+    print("%-12s %-46s %10s %10s" % ("formát", "súbor", "veľkosť", "zostavenie"))
     print("-" * 82)
     for fmt, path, size, took in results:
         print("%-12s %-46s %10s %10s" % (fmt, Path(path).name if path != "—" else "—", size, took))
     print()
-    print("Движок .engine привязан к карте и версии TensorRT — на другой GPU пересобрать")
-    print("из того же .onnx. Переносить между машинами имеет смысл только .onnx.")
+    print("Engine .engine je viazaný na kartu a verziu TensorRT — na inom GPU prebudovať")
+    print("z toho istého .onnx. Prenášať medzi strojmi má zmysel iba .onnx.")
 
 
 if __name__ == "__main__":

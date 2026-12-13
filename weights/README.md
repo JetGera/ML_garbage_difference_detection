@@ -1,211 +1,211 @@
-# Веса: что чем является и что ставить
+# Váhy: čo je čo a čo inštalovať
 
-## ✅ С 25.10.2026 по умолчанию — `p16_full_s0` (с BePLi), только некоммерческая версия
+## ✅ Od 25.10.2026 predvolene `p16_full_s0` (s BePLi), len nekomerčná verzia
 
-Решение владельца: пока коммерческого использования нет, ставятся лучшие веса. Прирост
-доказан только кросс-валидацией по сценам (готовые модели его не показывали):
+Rozhodnutie vlastníka: kým neexistuje komerčné použitie, inštalujú sa najlepšie váhy. Zlepšenie
+je dokázané len krížovou validáciou podľa scén (hotové modely ho neukázali):
 
-| | IoU, готовая / CV | вердикт (τ 0.265 / 0.125), готовая / CV |
+| | IoU, hotová / CV | verdikt (τ 0.265 / 0.125), hotová / CV |
 |---|---|---|
-| **`p16_full_s0`** (наши + DWSD + BePLi) — по умолчанию | 0.717 / **0.611** | 0.890 / **0.827** |
-| `p4_mix_s0` (наши + DWSD) — коммерческая альтернатива | 0.686 / 0.490 | 0.873 / 0.779 |
-| `yolo26m_seg_custom` (исходная, своя старая постобработка) | 0.399 / 0.393 | 0.827 / 0.747 |
+| **`p16_full_s0`** (naše + DWSD + BePLi) — predvolene | 0.717 / **0.611** | 0.890 / **0.827** |
+| `p4_mix_s0` (naše + DWSD) — komerčná alternatíva | 0.686 / 0.490 | 0.873 / 0.779 |
+| `yolo26m_seg_custom` (pôvodná, vlastné staré následné spracovanie) | 0.399 / 0.393 | 0.827 / 0.747 |
 
-Вердикт с 01.11.2026 — с EfficientNet, дообученным на кропах (P37): `efficientnet_best.pt` = P37 all s0,
-прежний — `efficientnet_pre_p37.pt` (с ним было 0.835 / 0.803, 0.787 / 0.723, 0.724 / 0.739). Подробно — `AI/experiments.md`, 01.11.2026.
+Verdikt od 01.11.2026 — s EfficientNet doladeným na výrezoch (P37): `efficientnet_best.pt` = P37 all s0,
+predchádzajúci — `efficientnet_pre_p37.pt` (s ním bolo 0.835 / 0.803, 0.787 / 0.723, 0.724 / 0.739). Podrobne — `AI/experiments.md`, 01.11.2026.
 
-Постобработка масок 30.10.2026 (склейка кусков и т. д., P33–P36). CV: IoU +0.122
-(p = 0.0002, лучше во всех 5 фолдах), вердикт 11 : 1 (p = 0.006). Пересчёт:
-`python tools/freeze_summary.py` в окружении `projekt-base`. Числа после исправления масок
-сцены 43 и чистого пересчёта P31/P32 (`AI/experiments.md`, 25.10.2026).
+Následné spracovanie masiek z 30.10.2026 (zlepovanie kusov atď., P33–P36). CV: IoU +0.122
+(p = 0.0002, lepšie vo všetkých 5 foldoch), verdikt 11 : 1 (p = 0.006). Prepočet:
+`python tools/freeze_summary.py` v prostredí `projekt-base`. Čísla po oprave masiek
+scény 43 a čistom prepočte P31/P32 (`AI/experiments.md`, 25.10.2026).
 
-**Лицензия.** BePLi v2 — CC BY-NC-SA 4.0 (doi 10.17882/96963): веса считаем производными,
-только некоммерческое использование; при распространении весов — та же лицензия и указание
-источника. Для коммерческого варианта: `YOLO26_SEG_WEIGHTS=.../p4_mix_s0_best.pt` (DWSD — CC BY 4.0),
-код не меняется. Независимо от весов: Ultralytics YOLO — AGPL-3.0 (сервер, доступный по сети,
-обязан открыть исходники, иначе нужна лицензия Ultralytics).
+**Licencia.** BePLi v2 — CC BY-NC-SA 4.0 (doi 10.17882/96963): váhy považujeme za odvodené,
+len nekomerčné použitie; pri šírení váh — rovnaká licencia a uvedenie
+zdroja. Pre komerčný variant: `YOLO26_SEG_WEIGHTS=.../p4_mix_s0_best.pt` (DWSD — CC BY 4.0),
+kód sa nemení. Nezávisle od váh: Ultralytics YOLO — AGPL-3.0 (server dostupný cez sieť
+musí zverejniť zdrojové kódy, inak je potrebná licencia Ultralytics).
 
-*Всё ниже — история выбора, с числами на момент записи.*
+*Všetko nižšie je história výberu, s číslami v čase zápisu.*
 
 ---
 
-Числа измерены `tools/eval_cv.py` на **55 размеченных парах**, на исправленном коде (после
-17.09.2026). Прежние числа по 52 парам с ними несравнимы — см. `AI/experiments.md`, запись
-«revízia kódu na klastri». `eval_cv` модель по фолдам не переобучает: 45 из 55 пар — из
-обучающих сцен, так что все IoU ниже подходят для сравнения весов между собой, но не как
-ожидание на новом месте. Его даёт кросс-валидация по сценам (P19): **0.480** для рецепта
-поставки (`tools/eval_scene_cv.py`, `results/cv/scene_cv.json`).
+Čísla zmerané `tools/eval_cv.py` na **55 označených dvojiciach**, na opravenom kóde (po
+17.09.2026). Predchádzajúce čísla z 52 dvojíc s nimi nie sú porovnateľné — pozri `AI/experiments.md`, záznam
+«revízia kódu na klastri». `eval_cv` model po foldoch nepretrénuje: 45 z 55 dvojíc je z
+trénovacích scén, takže všetky IoU nižšie sa hodia na porovnanie váh medzi sebou, no nie ako
+očakávanie na novom mieste. To dáva krížová validácia podľa scén (P19): **0.480** pre recept
+dodávky (`tools/eval_scene_cv.py`, `results/cv/scene_cv.json`).
 
-## ⚠️ С 26.09.2026 другие фильтры постобработки — числа ниже считаны со старыми
+## ⚠️ Od 26.09.2026 sú iné filtre následného spracovania — čísla nižšie sú zmerané so starými
 
-Фильтры «огромных» масок и крупных однородных пятен выключены: на навалах мусора они
-выбрасывали маску, которую модель находила правильно. Для поставляемых весов `p4_mix_s0`:
+Filtre „obrovských“ masiek a veľkých jednotvárnych škvŕn sú vypnuté: na kopách odpadu
+vyhadzovali masku, ktorú model našiel správne. Pre dodávané váhy `p4_mix_s0`:
 
-| | старые фильтры | новые (поставка) |
+| | staré filtre | nové (dodávka) |
 |---|---|---|
-| IoU, 55 сцен | 0.6074 | **0.6774** (Уилкоксон p = 0.028) |
-| сбалансированная точность вердикта | 0.806 | **0.829** |
-| специфичность | 0.887 | 0.919 |
+| IoU, 55 scén | 0.6074 | **0.6774** (Wilcoxon p = 0.028) |
+| vyvážená presnosť verdiktu | 0.806 | **0.829** |
+| špecifickosť | 0.887 | 0.919 |
 
-Цена — сцена 11 (жёлтый стол для пикника снова принимается за мусор). Откат:
-`YOLO26_HUGE_FILTER=1 YOLO26_LARGE_BLOB_FILTERS=1`. Подробно — `AI/experiments.md`,
-запись «najhoršie scény zabíjajú FILTRE».
+Cena — scéna 11 (žltý piknikový stôl sa znova pokladá za odpad). Návrat:
+`YOLO26_HUGE_FILTER=1 YOLO26_LARGE_BLOB_FILTERS=1`. Podrobne — `AI/experiments.md`,
+záznam «najhoršie scény zabíjajú FILTRE».
 
-Таблицы ниже оставлены как есть и сравнимы **между собой**, но не с новыми числами.
+Tabuľky nižšie sú ponechané tak, ako sú, a sú porovnateľné **medzi sebou**, ale nie s novými číslami.
 
-## Две ветки весов, и почему их две
+## Dve vetvy váh a prečo sú dve
 
-Лучший детектор по обеим метрикам обучен с внешним набором **BePLi v2** под лицензией
-**CC BY-NC-SA 4.0** — некоммерческой, с наследованием. Веса наследуют это ограничение:
-для дипломной работы и исследования они годятся при указании источника, для коммерческого
-развёртывания приложения — нет.
+Najlepší detektor podľa oboch metrík je natrénovaný s externým datasetom **BePLi v2** pod licenciou
+**CC BY-NC-SA 4.0** — nekomerčnou, s dedením. Váhy toto obmedzenie dedia:
+pre diplomovú prácu a výskum sa hodia pri uvedení zdroja, pre komerčné
+nasadenie aplikácie nie.
 
-Поэтому ветки держатся раздельно, и подменять одну другой нельзя:
+Preto sa vetvy držia oddelene a jednu druhou nahrádzať nemožno:
 
-| ветка | детектор | лицензия данных | где применяется |
+| vetva | detektor | licencia dát | kde sa používa |
 |---|---|---|---|
-| **поставляемая** | `p4_mix_s0_best.pt` | наши данные + DWSD (CC BY 4.0) | приложение, конфиг по умолчанию |
-| **исследовательская** | `p16_full_s0_best.pt` | то же + BePLi (CC BY-NC-SA 4.0) | глава о результатах, потолок метода |
+| **dodávaná** | `p4_mix_s0_best.pt` | naše dáta + DWSD (CC BY 4.0) | aplikácia, predvolená konfigurácia |
+| **výskumná** | `p16_full_s0_best.pt` | to isté + BePLi (CC BY-NC-SA 4.0) | kapitola o výsledkoch, strop metódy |
 
-Разница между ними — цена лицензионного ограничения, и её надо привести в работе:
+Rozdiel medzi nimi je cena licenčného obmedzenia a treba ho v práci uviesť:
 
-| | поставляемая | исследовательская | разница |
+| | dodávaná | výskumná | rozdiel |
 |---|---|---|---|
 | IoU | 0.6074 | **0.6489** | +0.042 |
-| сбалансированная точность | 0.808 | **0.853** | +0.045 |
-| полнота | 0.729 | 0.771 | +0.042 |
-| специфичность | 0.887 | 0.935 | +0.048 |
-| гейт ошибочно отсекает | 9 из 70 | 7 из 70 | −2 |
-| ложные «убрано» на чистых сценах | 50 % | **0 %** | −50 п. п. |
+| vyvážená presnosť | 0.808 | **0.853** | +0.045 |
+| úplnosť | 0.729 | 0.771 | +0.042 |
+| špecifickosť | 0.887 | 0.935 | +0.048 |
+| brána chybne zamieta | 9 zo 70 | 7 zo 70 | −2 |
+| falošné „upratané“ na čistých scénach | 50 % | **0 %** | −50 p. b. |
 
-⚠️ **Ни одна из этих разниц статистически не доказана.** Парный тест по IoU даёт
-p после поправки 1.000; McNemar по вердикту на 132 позициях — p = 0.065 против
-`p4_ours_only_s1` и 0.424 против `p13_mixv2_s1`. Разница 0.045 в сбалансированной
-точности — это около четырёх изменённых решений из 132; на таком основании победителя
-не объявляют.
+⚠️ **Žiaden z týchto rozdielov nie je štatisticky dokázaný.** Párový test podľa IoU dáva
+p po korekcii 1.000; McNemar podľa verdiktu na 132 pozíciách — p = 0.065 oproti
+`p4_ours_only_s1` a 0.424 oproti `p13_mixv2_s1`. Rozdiel 0.045 vo vyváženej
+presnosti je asi štyri zmenené rozhodnutia zo 132; na takom základe víťaza
+neohlasujú.
 
-Честная формулировка: **исследовательская ветка ведёт во всех сравнениях и ни разу
-не проигрывает больше спорных решений, чем выигрывает (9:5, 9:2, 10:3), но доказательством
-это не является.** Разницу подавать как наблюдаемую, а не установленную.
+Poctivá formulácia: **výskumná vetva vedie vo všetkých porovnaniach a ani raz
+neprehráva viac sporných rozhodnutí, než vyhráva (9:5, 9:2, 10:3), ale dôkazom
+to nie je.** Rozdiel podávať ako pozorovaný, nie ustálený.
 
-Механизм при этом виден в логе и на шум не похож: детектор из исследовательской ветки
-заметно реже слеп на снимке «до» — 10-й процентиль уверенности **0.455** против 0.276.
-Сто четыре тысячи размеченных объектов чужого домена научили отличать мусор от фона
-лучше, чем наши 596 тайлов.
+Mechanizmus je pritom vidieť v logu a na šum nevyzerá: detektor z výskumnej vetvy
+je citeľne menej často slepý na snímke „pred“ — 10. percentil istoty **0.455** oproti 0.276.
+Sto štyritisíc označených objektov cudzej domény naučilo rozlišovať odpad od pozadia
+lepšie než našich 596 dlaždíc.
 
-Числа вердикта считаны на популяции **без self-пар** (70 положительных и 62 жёстких
-отрицательных). Self-пары (before↔before) дают нулевую убыль площади аналитически,
-их включение облегчает набор и завышает специфичность примерно на 0.03 — в работу
-идёт строгое число, и популяцию надо указывать рядом с ним.
+Čísla verdiktu sú vypočítané na populácii **bez self-dvojíc** (70 pozitívnych a 62 tvrdých
+negatívnych). Self-dvojice (before↔before) dávajú nulový úbytok plochy analyticky,
+ich zahrnutie uľahčuje množinu a nadsadzuje špecifickosť asi o 0.03 — do práce
+ide prísne číslo a populáciu treba uvádzať vedľa neho.
 
-## Поставляемые веса
+## Dodávané váhy
 
-| роль | файл | откуда берётся |
+| úloha | súbor | odkiaľ sa berie |
 |---|---|---|
-| детектор | **`p4_mix_s0_best.pt`** | `yolo26_seg/config.py`, перекрывается `YOLO26_SEG_WEIGHTS` |
-| загрязнённость | `efficientnet_best.pt` | перекрывается `EFFICIENTNET_CLS_WEIGHTS` |
-| относимость пары | CLIP, качается при первом запуске | `api/.env`, раздел relevance |
-| совпадение сцен | LoFTR (kornia), качается при первом запуске | `SCENE_MATCH_BACKEND` |
+| detektor | **`p4_mix_s0_best.pt`** | `yolo26_seg/config.py`, prekrýva sa `YOLO26_SEG_WEIGHTS` |
+| znečistenie | `efficientnet_best.pt` | prekrýva sa `EFFICIENTNET_CLS_WEIGHTS` |
+| príslušnosť dvojice | CLIP, sťahuje sa pri prvom spustení | `api/.env`, časť relevance |
+| zhoda scén | LoFTR (kornia), sťahuje sa pri prvom spustení | `SCENE_MATCH_BACKEND` |
 
-### Почему детектор именно `p4_mix_s0`, а не лучший по IoU
+### Prečo je detektorom práve `p4_mix_s0`, a nie najlepší podľa IoU
 
-Кандидаты без лицензионного ограничения (ветка `p16_*` вынесена выше):
+Kandidáti bez licenčného obmedzenia (vetva `p16_*` je vyňatá vyššie):
 
-| кандидат | IoU | сбаланс. точность | замечание |
+| kandidát | IoU | vyváž. presnosť | poznámka |
 |---|---|---|---|
-| `p13_mixv2_s1` | **0.6636** | **0.822** | лучший одиночный, но среднее по 4 сидам 0.5661 при разбросе 0.077 |
-| `p4_ours_only_s1` | 0.6341 | 0.809 | единственный удачный сид конфигурации со средним 0.4687 и развалившимся прогоном |
-| **`p4_mix_s0`** | 0.6074 | 0.808 | среднее по сидам 0.6047 при разбросе 0.005 |
-| `p2_c6_s1` | 0.5825 | 0.817 | победитель перебора гиперпараметров |
-| `yolo26m_seg_custom` | 0.3921 | 0.772 | исходная модель, в 3 секунды не укладывается |
+| `p13_mixv2_s1` | **0.6636** | **0.822** | najlepší jednotlivý, ale priemer cez 4 seedy je 0.5661 pri rozptyle 0.077 |
+| `p4_ours_only_s1` | 0.6341 | 0.809 | jediný vydarený seed konfigurácie s priemerom 0.4687 a rozpadnutým behom |
+| **`p4_mix_s0`** | 0.6074 | 0.808 | priemer cez seedy 0.6047 pri rozptyle 0.005 |
+| `p2_c6_s1` | 0.5825 | 0.817 | víťaz prehľadávania hyperparametrov |
+| `yolo26m_seg_custom` | 0.3921 | 0.772 | pôvodný model, do 3 sekúnd sa nezmestí |
 
-`p13_mixv2_s1` лучше поставляемых по обеим метрикам, и разница **лежит ровно на границе
-значимости**: ΔIoU 0.0562, 95 % интервал [0.018, 0.105], парный тест Уилкоксона p = 0.0085.
-После поправки Холма результат зависит от того, относительно какого прогона строится
-семейство сравнений: от лидера p = 0.043 (значимо), от поставляемых p = 0.085 (нет).
-Выбирать из двух таблиц ту, что удобнее, нельзя — это ровно та манипуляция, против которой
-поправка и существует. В работе приводить некорректированное p с размером эффекта и
-оговоркой о границе.
+`p13_mixv2_s1` je lepší než dodávané váhy podľa oboch metrík a rozdiel **leží presne na hranici
+významnosti**: ΔIoU 0.0562, 95 % interval [0.018, 0.105], párový Wilcoxonov test p = 0.0085.
+Po Holmovej korekcii výsledok závisí od toho, voči ktorému behu sa zostavuje
+rodina porovnaní: od lídra p = 0.043 (významné), od dodávaných p = 0.085 (nie).
+Vyberať z dvoch tabuliek tú, ktorá sa hodí viac, nemožno — je to presne tá manipulácia, proti ktorej
+korekcia existuje. V práci uvádzať nekorigované p s veľkosťou účinku a
+výhradou o hranici.
 
-Решение опирается не на этот тест, а на воспроизводимость: разброс между сидами у
-`p4_mix_s0` — 0.005, у `p13_mixv2` — 0.077 при четырёх сидах. Лучший одиночный прогон
-не означает лучшую конфигурацию.
+Rozhodnutie sa neopiera o tento test, ale o reprodukovateľnosť: rozptyl medzi seedmi pri
+`p4_mix_s0` je 0.005, pri `p13_mixv2` 0.077 pri štyroch seedoch. Najlepší jednotlivý beh
+neznamená najlepšiu konfiguráciu.
 
-Против исходной модели поставляемые веса выигрывают, но число прироста надо брать из
-кросс-валидации по сценам. Готовые модели на 55 парах дают ΔIoU +0.285, p = 2·10⁻⁷, однако
-поставка на своих обучающих сценах завышена на 0.246, а исходная модель сцены почти не
-запомнила (0.392 готовая против 0.386 в CV). Честно, оба рецепта в CV на тех же фолдах:
+Voči pôvodnému modelu dodávané váhy vyhrávajú, ale číslo zlepšenia treba brať
+z krížovej validácie podľa scén. Hotové modely na 55 dvojiciach dávajú ΔIoU +0.285, p = 2·10⁻⁷, avšak
+dodávka na svojich trénovacích scénach je nadsadená o 0.246, a pôvodný model si scény takmer
+nezapamätal (0.392 hotový oproti 0.386 v CV). Poctivo, oba recepty v CV na tých istých foldoch:
 
-- **0.386 → 0.480, ΔIoU +0.093, 95 % интервал [0.007, 0.180], Уилкоксон p = 0.0055**,
-  лучше на 38 из 55 пар (с одинаковыми фильтрами +0.072, p = 0.032);
-- вердикт, оба рецепта в CV: 0.711 → 0.776, +0.065, McNemar 17 : 9, p = 0.17 — **в пользу
-  поставки, но не доказано**. 0.763 → 0.850 (McNemar p = 0.035) относится к готовым моделям
-  на знакомых сценах.
+- **0.386 → 0.480, ΔIoU +0.093, 95 % interval [0.007, 0.180], Wilcoxon p = 0.0055**,
+  lepšie na 38 z 55 dvojíc (s rovnakými filtrami +0.072, p = 0.032);
+- verdikt, oba recepty v CV: 0.711 → 0.776, +0.065, McNemar 17 : 9, p = 0.17 — **v prospech
+  dodávky, ale nedokázané**. 0.763 → 0.850 (McNemar p = 0.035) sa vzťahuje na hotové modely
+  na známych scénach.
 
-Прежняя строка «0.237 → 0.550 на 10 сценах, не виденных ни одной моделью» была ошибкой:
-исходная модель училась на другом сплите и видела 8 из этих 10 сцен. Пересчёт всего:
-`python tools/freeze_summary.py` в окружении `projekt-base`. Со старыми фильтрами было
+Predchádzajúci riadok «0.237 → 0.550 na 10 scénach, ktoré nevidel žiaden model» bol chybou:
+pôvodný model sa učil na inom splite a videl 8 z týchto 10 scén. Prepočet všetkého:
+`python tools/freeze_summary.py` v prostredí `projekt-base`. So starými filtrami bolo
 ΔIoU +0.2154.
 
 
-Считается парным сравнением: `python tools/compare_runs.py --baseline p4_mix_s0 <metrics.json...>`.
-Сравнивать краевые разбросы («интервалы пересекаются, значит неразличимо») здесь нельзя:
-кандидаты меряются на одних сценах, сложность сцены в разности сокращается, и разброс
-разности в 1.5–2 раза меньше.
+Počíta sa párovým porovnaním: `python tools/compare_runs.py --baseline p4_mix_s0 <metrics.json...>`.
+Porovnávať okrajové rozptyly („intervaly sa prekrývajú, teda sa nedajú rozlíšiť“) tu nemožno:
+kandidáti sa merajú na tých istých scénach, náročnosť scény sa v rozdiele vyruší
+a rozptyl rozdielu je 1.5–2-krát menší.
 
-## Запуск на 8 ГБ VRAM
+## Spustenie na 8 GB VRAM
 
-Замерено на RTX 4060 Laptop, сцены 12 Мп (15 тайлов):
+Zmerané na RTX 4060 Laptop, scény 12 Mpx (15 dlaždíc):
 
-| | значение |
+| | hodnota |
 |---|---|
-| VRAM, детектор | 4.29 ГБ из 8 |
-| VRAM, полный гибрид | **4.87 ГБ из 8** |
-| время на пару, гибрид | 7.9 с |
-| время на пару, детектор, перекрытие 0.15 | 6.2 с |
-| загрузка моделей (разово) | 0.55 с |
+| VRAM, detektor | 4.29 GB z 8 |
+| VRAM, úplný hybrid | **4.87 GB z 8** |
+| čas na dvojicu, hybrid | 7.9 s |
+| čas na dvojicu, detektor, prekrytie 0.15 | 6.2 s |
+| načítanie modelov (jednorazovo) | 0.55 s |
 
-Памяти хватает с запасом более 3 ГБ. На ноутбуке имеет смысл выставить
-`YOLO26_TILE_OVERLAP=0.15` — качество не меняется (IoU 0.5933 против 0.5935), а время
-падает на 17 %.
+Pamäte je dosť s rezervou viac než 3 GB. Na notebooku má zmysel nastaviť
+`YOLO26_TILE_OVERLAP=0.15` — kvalita sa nemení (IoU 0.5933 oproti 0.5935), a čas
+klesá o 17 %.
 
-Для сравнения, тот же гибрид на H200 кластера на итоговой настройке (26.09.2026):
-**медиана 1.5 с, худшая пара 2.8 с** без записи артефактов — так работает приложение;
-с записью пяти PNG медиана 2.3 с, худшая пара 3.1 с. Лимит «до 3 секунд» относится
-к кластеру, ноутбук демонстрационный.
+Pre porovnanie, ten istý hybrid na H200 klastra pri konečnom nastavení (26.09.2026):
+**medián 1.5 s, najhoršia dvojica 2.8 s** bez zápisu artefaktov — takto funguje aplikácia;
+so zápisom piatich PNG medián 2.3 s, najhoršia dvojica 3.1 s. Limit „do 3 sekúnd“ sa vzťahuje
+na klaster, notebook je demonštračný.
 
-## Переопределения через окружение
+## Prepísanie cez premenné prostredia
 
-| переменная | назначение | по умолчанию |
+| premenná | účel | predvolene |
 |---|---|---|
-| `YOLO26_SEG_WEIGHTS` | веса детектора | `p4_mix_s0_best.pt` |
-| `YOLO26_TILE_OVERLAP` | перекрытие тайлов | 0.30 |
-| `YOLO26_TILE_BATCH` | размер пачки тайлов (4 — оптимум, 8 — то же, 12 втрое медленнее) | 4 |
-| `YOLO26_MASK_BUDGET_MB` | бюджет стека масок, МБ | 2000 |
-| `YOLO26_HUGE_FILTER` | ограничение «огромных» масок | 0 (выключено с 26.09) |
-| `YOLO26_LARGE_BLOB_FILTERS` | выброс крупных однородных пятен | 0 (выключено с 26.09) |
-| `YOLO26_SMALL_BLOB_FILTERS` | выброс камешков и крапинок | 1 |
-| `EFFICIENTNET_CLS_WEIGHTS` | веса классификатора загрязнённости | — |
-| `EFFNET_CROP_MAX_COUNT` | кропов на снимок | 15 |
-| `EFFNET_CROP_SCALES` | масштабы кропов | 0.22,0.34,0.48,0.64 |
-| `CHANGEFORMER_WEIGHTS`, `SIAMESE_UNET_WEIGHTS` | веса методов сравнения | — |
+| `YOLO26_SEG_WEIGHTS` | váhy detektora | `p4_mix_s0_best.pt` |
+| `YOLO26_TILE_OVERLAP` | prekrytie dlaždíc | 0.30 |
+| `YOLO26_TILE_BATCH` | veľkosť dávky dlaždíc (4 — optimum, 8 — to isté, 12 trikrát pomalšie) | 4 |
+| `YOLO26_MASK_BUDGET_MB` | rozpočet zásobníka masiek, MB | 2000 |
+| `YOLO26_HUGE_FILTER` | obmedzenie „obrovských“ masiek | 0 (vypnuté od 26.09) |
+| `YOLO26_LARGE_BLOB_FILTERS` | vyhadzovanie veľkých jednotvárnych škvŕn | 0 (vypnuté od 26.09) |
+| `YOLO26_SMALL_BLOB_FILTERS` | vyhadzovanie kamienkov a bodiek | 1 |
+| `EFFICIENTNET_CLS_WEIGHTS` | váhy klasifikátora znečistenia | — |
+| `EFFNET_CROP_MAX_COUNT` | výrezov na snímku | 15 |
+| `EFFNET_CROP_SCALES` | mierky výrezov | 0.22,0.34,0.48,0.64 |
+| `CHANGEFORMER_WEIGHTS`, `SIAMESE_UNET_WEIGHTS` | váhy porovnávacích metód | — |
 
-## Чего в поставке НЕТ и почему
+## Čo v dodávke NIE JE a prečo
 
-- **`.onnx` и `.engine`** — измерено, что не помогают: TensorRT на 3 % медленнее PyTorch
-  в той же конфигурации, ONNX через onnxruntime в 6 раз медленнее. Движок TensorRT к тому же
-  привязан к карте и версии библиотеки. Единственный плюс — вдвое меньше VRAM (2.5 ГБ против 4.3).
-- **Веса, обученные с BePLi** — см. раздел о двух ветках выше. Лежат рядом
-  (`p16_full_*_best.pt`), но в конфиг по умолчанию не подставляются. Чтобы прогнать
-  ими что-либо, достаточно `YOLO26_SEG_WEIGHTS=.../p16_full_s0_best.pt` — код весов
-  не зашивает.
-- **Многоклассовая модель** — нечем обучать: людей 2 сцены из 55, осенних сцен с листвой нет.
+- **`.onnx` a `.engine`** — zmerané, že nepomáhajú: TensorRT je o 3 % pomalší než PyTorch
+  v rovnakej konfigurácii, ONNX cez onnxruntime je 6-krát pomalší. Engine TensorRT je navyše
+  viazaný na kartu a verziu knižnice. Jediné plus — dvakrát menej VRAM (2.5 GB oproti 4.3).
+- **Váhy trénované s BePLi** — pozri časť o dvoch vetvách vyššie. Ležia vedľa
+  (`p16_full_*_best.pt`), ale do predvolenej konfigurácie sa nedosadzujú. Aby sa nimi dalo
+  niečo spustiť, stačí `YOLO26_SEG_WEIGHTS=.../p16_full_s0_best.pt` — kód váhy
+  nemá zadané natvrdo.
+- **Viactriedny model** — nie je na čom trénovať: ľudí sú 2 scény z 55, jesenných scén s lístím nie sú.
 
-## Веса методов сравнения (для главы 5)
+## Váhy porovnávacích metód (pre kapitolu 5)
 
-| метод | IoU через общий протокол | замечание |
+| metóda | IoU cez spoločný protokol | poznámka |
 |---|---|---|
-| ChangeFormer, дообучен | 0.2196 | собственная валидация метода показывала 0.597 — несопоставимо |
-| Siamese U-Net, дообучен | 0.0288 | дообучение не помогло |
+| ChangeFormer, doladený | 0.2196 | vlastná validácia metódy ukazovala 0.597 — nie je porovnateľné |
+| Siamese U-Net, doladený | 0.0288 | doladenie nepomohlo |
 
-Оба заметно медленнее детектора: 4.5 с и 8.1 с на пару против 1.4 с.
+Oba sú výrazne pomalšie než detektor: 4.5 s a 8.1 s na dvojicu oproti 1.4 s.

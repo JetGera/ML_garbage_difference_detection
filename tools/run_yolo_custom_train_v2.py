@@ -108,24 +108,24 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--imgsz", type=int, default=1280)
     parser.add_argument("--name", default="yolo26m_seg_custom_v2")
-    # --- добавлено для кластера ---
-    # workers=0 было нужно на Windows (spawn ломал даталоадер); на Linux с 16 ядрами
-    # это узкое место: GPU простаивает, а GPU-часы капают.
-    parser.add_argument("--workers", type=int, default=0, help="Потоков даталоадера (на кластере 8-16).")
-    parser.add_argument("--project", type=Path, default=None, help="Куда писать runs/ (по умолчанию рядом с data.yaml).")
-    parser.add_argument("--device", default="0", help="GPU id или 'cpu'.")
+    # --- pridané pre klaster ---
+    # workers=0 bolo potrebné na Windows (spawn kazil dataloader); na Linuxe so 16 jadrami
+    # je to úzke miesto: GPU stojí a GPU-hodiny bežia.
+    parser.add_argument("--workers", type=int, default=0, help="Vlákna dataloadera (na klastri 8-16).")
+    parser.add_argument("--project", type=Path, default=None, help="Kam zapisovať runs/ (predvolene vedľa data.yaml).")
+    parser.add_argument("--device", default="0", help="GPU id alebo 'cpu'.")
     parser.add_argument("--patience", type=int, default=80)
     parser.add_argument("--lr0", type=float, default=0.005)
-    parser.add_argument("--cache", default="False", help="Кэш изображений Ultralytics: False|ram|disk.")
-    # --- параметры для настоящего перебора (P2) ---
-    # ВАЖНО: при optimizer='auto' Ultralytics МОЛЧА игнорирует lr0 и momentum и ставит свои
-    # (в логе: "'optimizer=auto' found, ignoring 'lr0=0.005'"). Пока оптимизатор не задан явно,
-    # перебор скорости обучения даёт одинаковые прогоны.
+    parser.add_argument("--cache", default="False", help="Cache obrázkov Ultralytics: False|ram|disk.")
+    # --- parametre pre skutočné prehľadávanie (P2) ---
+    # DÔLEŽITÉ: pri optimizer='auto' Ultralytics TICHO ignoruje lr0 a momentum a nastaví vlastné
+    # (v logu: "'optimizer=auto' found, ignoring 'lr0=0.005'"). Kým optimalizátor nie je zadaný explicitne,
+    # prehľadávanie rýchlosti učenia dáva identické behy.
     parser.add_argument("--optimizer", default="auto",
-                        help="auto|SGD|Adam|AdamW. Для перебора lr0 задавать ЯВНО, иначе lr0 игнорируется.")
-    parser.add_argument("--seed", type=int, default=0, help="Сид: несколько прогонов усредняют шум выбора эпохи.")
+                        help="auto|SGD|Adam|AdamW. Pre prehľadávanie lr0 zadávať EXPLICITNE, inak sa lr0 ignoruje.")
+    parser.add_argument("--seed", type=int, default=0, help="Seed: viac behov spriemeruje šum výberu epochy.")
     parser.add_argument("--model", default=None,
-                        help="Стартовые веса другого размера: yolo26m-seg.pt | yolo26l-seg.pt | yolo26x-seg.pt")
+                        help="Štartovacie váhy inej veľkosti: yolo26m-seg.pt | yolo26l-seg.pt | yolo26x-seg.pt")
     parser.add_argument("--copy-paste", type=float, default=0.3)
     parser.add_argument("--scale", type=float, default=0.6)
     parser.add_argument("--degrees", type=float, default=8.0)
@@ -133,8 +133,8 @@ def main() -> None:
     parser.add_argument("--close-mosaic", type=int, default=20)
     parser.add_argument("--warmup", type=float, default=3.0)
     parser.add_argument("--weight-decay", type=float, default=0.0005)
-    # Аугментации, которые Ultralytics по умолчанию держит выключенными (все 0.0).
-    # При 573 тайлах это заметный резерв регуляризации — проверяется в P2b.
+    # Augmentácie, ktoré Ultralytics predvolene drží vypnuté (všetky 0.0).
+    # Pri 573 dlaždiciach je to citeľná rezerva regularizácie — overuje sa v P2b.
     parser.add_argument("--mixup", type=float, default=0.0)
     parser.add_argument("--cutmix", type=float, default=0.0)
     parser.add_argument("--perspective", type=float, default=0.0)
@@ -151,7 +151,7 @@ def main() -> None:
 
     last_error: RuntimeError | None = None
     for batch in batch_candidates:
-        # --model задаёт архитектуру другого размера (m/l/x); --weights остаётся чекпоинтом
+        # --model zadáva architektúru inej veľkosti (m/l/x); --weights zostáva checkpointom
         model = YOLO(str(args.model if args.model else args.weights))
         model.add_callback("on_fit_epoch_end", nan_guard)
         if os.environ.get("YOLO_NAN_GUARD", "").lower() == "repair":

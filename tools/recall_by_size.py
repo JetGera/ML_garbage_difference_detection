@@ -1,23 +1,23 @@
-"""Полнота детектора по размеру объектов — и сколько это стоит вердикту.
+"""Recall detektora podľa veľkosti objektov — a koľko to stojí verdikt.
 
-Зачем
+Prečo
 -----
-На сцене «25 easy» детектор не нашёл окурки на щебне при IoU 0.885 по сцене в целом.
-Вопрос «критично ли это» нельзя решить на глаз, потому что у него две разные стороны:
+Na scéne «25 easy» detektor nenašiel ohorky na štrku pri IoU 0.885 pre scénu ako celok.
+Otázku «je to kritické» sa nedá rozhodnúť od oka, lebo má dve rôzne strany:
 
-  * **по числу** мелких объектов может быть много — окурков на сцене бывает десяток;
-  * **по площади** они почти ничего не весят, а вердикт считается от убыли ПЛОЩАДИ.
+    * **podľa počtu** môže byť malých objektov veľa — ohorkov na scéne býva desiatka;
+    * **podľa plochy** takmer nič nevážia, a verdikt sa počíta z úbytku PLOCHY.
 
-Значит мелкий объект, который не нашли, почти не сдвигает вердикт — ЕСЛИ на сцене
-есть что-то крупное. Опасны сцены, где мелкое составляет основную долю площади мусора:
-там детектор слеп на «до», убыль площади близка к нулю, и настоящая уборка получает
-«не убрано». Скрипт находит такие сцены поимённо.
+Teda malý objekt, ktorý sa nenašiel, verdikt takmer neposúva — AK je na scéne
+niečo veľké. Nebezpečné sú scény, kde malé tvorí hlavný podiel plochy odpadu:
+tam je detektor slepý na «pred», úbytok plochy je blízko nule a skutočné upratovanie dostane
+«neupratané». Skript nachádza také scény menovite.
 
-Что считается
+Čo sa počíta
 -------------
-Каждый связный компонент ручной маски — отдельный объект. Объект считается найденным,
-если предсказанная маска покрывает не менее `--cover` его пикселей. Площадь — в долях
-кадра, чтобы сцены разного разрешения были сравнимы.
+Každá súvislá komponenta ručnej masky je samostatný objekt. Objekt sa pokladá za nájdený,
+ak predikovaná maska pokrýva aspoň `--cover` jeho pixelov. Plocha — v podieloch
+snímky, aby boli scény rôzneho rozlíšenia porovnateľné.
 
     python tools/recall_by_size.py --pairs-root <Dataset/!masks_for_training> --pred-root <results/yolo26_seg>
 """
@@ -34,22 +34,22 @@ _PROJEKT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJEKT))
 sys.path.insert(0, str(_PROJEKT / "metrics"))
 
-# Границы корзин по площади объекта, в долях кадра 12 Мп. 0.0001 кадра это ~1200 px,
-# то есть окурок с расстояния в пару метров; 0.001 — пачка или стакан.
+# Hranice košov podľa plochy objektu, v podieloch snímky 12 Mpx. 0.0001 snímky je ~1200 px,
+# teda ohorok z vzdialenosti pár metrov; 0.001 — balík alebo pohár.
 BINS = [
-    ("крошечные  < 0.01 %", 0.0, 0.0001),
-    ("мелкие   0.01–0.1 %", 0.0001, 0.001),
-    ("средние   0.1–1 %",   0.001, 0.01),
-    ("крупные    > 1 %",    0.01, 1.0),
+    ("drobné     < 0.01 %", 0.0, 0.0001),
+    ("malé    0.01–0.1 %", 0.0001, 0.001),
+    ("stredné  0.1–1 %",   0.001, 0.01),
+    ("veľké      > 1 %",   0.01, 1.0),
 ]
 
 
 def _artifact_tag(pair: dict) -> str:
-    """Имя каталога артефактов — ровно тем же правилом, что и у раннера.
+    """Názov adresára artefaktov — presne tým istým pravidlom ako pri runneri.
 
-    Имя нельзя выводить из pair_id: для второй пары папки 43 pair_id равен "43#2",
-    а раннер строит имя из пути к снимку и называет её "43_pair2". Первая версия
-    этого скрипта собирала имя из pair_id и молча читала маски ЧУЖОЙ пары.
+    Názov sa nedá odvodiť z pair_id: pre druhý pár priečinka 43 je pair_id "43#2",
+    a runner stavia názov z cesty k snímke a volá ho "43_pair2". Prvá verzia
+    tohto skriptu skladala názov z pair_id a ticho čítala masky CUDZIEHO páru.
     """
     sys.path.insert(0, str(_PROJEKT / "launcher"))
     from method_scripts.yolo26_seg.runner import Yolo26SegRunner
@@ -58,7 +58,7 @@ def _artifact_tag(pair: dict) -> str:
 
 
 def latest_artifact(pred_root: Path, pair: dict) -> Path | None:
-    """Последний каталог артефактов для пары."""
+    """Posledný adresár artefaktov pre pár."""
     tag = _artifact_tag(pair)
     cands = sorted(p for p in pred_root.glob("*__" + tag) if (p / "before_masks.png").exists())
     return cands[-1] if cands else None
@@ -68,11 +68,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pairs-root", type=Path, required=True)
     ap.add_argument("--pred-root", type=Path, required=True,
-                    help="каталог с артефактами пайплайна (results/yolo26_seg)")
+                    help="adresár s artefaktmi pipeline (results/yolo26_seg)")
     ap.add_argument("--cover", type=float, default=0.3,
-                    help="доля пикселей объекта, покрытая предсказанием, чтобы он считался найденным")
+                    help="podiel pixelov objektu pokrytý predikciou, aby sa pokladal za nájdený")
     ap.add_argument("--small-share", type=float, default=0.5,
-                    help="сцена «опасная», если мелкие+крошечные дают больше этой доли площади мусора")
+                    help="scéna je «nebezpečná», ak malé+drobné dávajú viac než tento podiel plochy odpadu")
     args = ap.parse_args()
 
     from extract_method_metrics import discover_pairs
@@ -92,8 +92,8 @@ def main() -> None:
         if gt is None or pred is None:
             missing += 1
             continue
-        # Маски приводятся к 2D: cv2.resize возвращает (h, w, 1), когда одна из сторон
-        # исходника равна 1, и тогда поэлементное & с 2D-маской объекта падает.
+        # Masky sa upravujú na 2D: cv2.resize vracia (h, w, 1), keď jedna zo strán
+        # zdroja je rovná 1, a vtedy po prvkoch & s 2D maskou objektu padá.
         if gt.ndim == 3:
             gt = gt[..., 0]
         if pred.ndim == 3:
@@ -134,10 +134,10 @@ def main() -> None:
     total_area = sum(v["area"] for v in per_bin.values()) or 1.0
     total_n = sum(v["n"] for v in per_bin.values()) or 1
 
-    print("сцен разобрано: %d (без артефактов: %d)" % (len(pairs) - missing, missing))
-    print("объект считается найденным при покрытии >= %.0f %% его пикселей" % (args.cover * 100))
+    print("spracovaných scén: %d (bez artefaktov: %d)" % (len(pairs) - missing, missing))
+    print("objekt sa pokladá za nájdený pri pokrytí >= %.0f %% jeho pixelov" % (args.cover * 100))
     print()
-    print("%-22s %9s %9s %11s %14s" % ("размер объекта", "объектов", "найдено", "доля числа", "доля площади"))
+    print("%-22s %9s %9s %11s %14s" % ("veľkosť objektu", "objektov", "nájdené", "podiel počtu", "podiel plochy"))
     print("-" * 70)
     for name, _, _ in BINS:
         v = per_bin[name]
@@ -146,14 +146,14 @@ def main() -> None:
             name, v["n"], rate, 100 * v["n"] / total_n, 100 * v["area"] / total_area))
 
     print()
-    print("Сцены, где мелкое и крошечное дают больше %.0f %% площади мусора (%d из %d):"
+    print("Scény, kde malé a drobné dávajú viac než %.0f %% plochy odpadu (%d z %d):"
           % (args.small_share * 100, len(risky), len(pairs) - missing))
     if risky:
-        print("%-14s %18s %20s %10s" % ("сцена", "доля мелкого", "из них найдено", "объектов"))
+        print("%-14s %18s %20s %10s" % ("scéna", "podiel malého", "z toho nájdené", "objektov"))
         for pid, share, found, cnt in sorted(risky, key=lambda r: r[2]):
             print("%-14s %17.0f %% %19.0f %% %10d" % (pid[:13], 100 * share, 100 * found, cnt))
     else:
-        print("  нет — везде площадь мусора держат средние и крупные объекты")
+        print("  žiadne — všade plochu odpadu držia stredné a veľké objekty")
 
 
 if __name__ == "__main__":

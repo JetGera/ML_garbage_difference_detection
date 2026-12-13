@@ -1,21 +1,21 @@
 #!/bin/bash
-# P10: экспорт весов в ONNX и TensorRT + таблица «бэкенд x время x IoU».
+# P10: export váh do ONNX a TensorRT + tabuľka «backend x čas x IoU».
 #
-# Что здесь важно понимать про переносимость:
-#   .pt     — переносим везде, где есть ultralytics и torch
-#   .onnx   — переносим между машинами; ЭТО то, что едет на ноутбук с 8 ГБ VRAM
-#   .engine — TensorRT, собран ПОД H200 и под её версию TensorRT; на RTX 4060
-#             не запустится, его надо пересобрать локально из того же .onnx
+# Čo je tu dôležité vedieť o prenosnosti:
+#   .pt     — prenosné všade, kde je ultralytics a torch
+#   .onnx   — prenosné medzi strojmi; TOTO ide na notebook s 8 GB VRAM
+#   .engine — TensorRT, zostavený PRE H200 a jej verziu TensorRT; na RTX 4060
+#             sa nespustí, treba ho lokálne zostaviť znova z toho istého .onnx
 #
-# Поэтому замер .engine здесь — число для главы об оптимизации («сколько даёт
-# TensorRT на серверной карте»), а не артефакт поставки.
+# Preto je meranie .engine tu číslom pre kapitolu o optimalizácii («koľko dáva
+# TensorRT na serverovej karte»), a nie artefaktom dodávky.
 #
-# Два урока первого прогона (17.09.2026), заложенные в структуру скрипта:
-#   1. Зависимости ставятся ЗАРАНЕЕ. Ultralytics доставил onnxruntime сам, посреди
-#      экспорта, и после этого в том же процессе отвалилась CUDA
-#      ("Invalid CUDA 'device=0' requested") — экспорт engine и все замеры упали.
-#   2. Каждый формат и каждый замер — ОТДЕЛЬНЫЙ процесс. Тогда сбой одного шага
-#      не уносит остальные, и состояние библиотек не протекает между шагами.
+# Dve lekcie z prvého behu (17.09.2026), zapracované do štruktúry skriptu:
+#   1. Závislosti sa inštalujú VOPRED. Ultralytics doinštaloval onnxruntime sám, uprostred
+#      exportu, a potom v tom istom procese vypadla CUDA
+#      ("Invalid CUDA 'device=0' requested") — export engine aj všetky merania zlyhali.
+#   2. Každý formát a každé meranie je SAMOSTATNÝ proces. Vtedy zlyhanie jedného kroku
+#      neodnesie ostatné a stav knižníc sa medzi krokmi neprelieva.
 #
 #   sbatch ~/dp/jobs/p10_export.sh
 #   sbatch ~/dp/jobs/p10_export.sh p4_mix_s0_best.pt
@@ -36,9 +36,9 @@ conda activate projekt-base
 mkdir -p "$HOME/dp/jobs/logs"
 cd "$HOME/dp/projekt"
 
-# Ultralytics ищет дистрибутив с именем "onnxruntime", не находит его (установлен
-# onnxruntime-gpu, модуль тот же) и ставит CPU-сборку поверх — после чего ONNX
-# считается на процессоре и замер висит часами. Автодоустановку выключаем.
+# Ultralytics hľadá distribúciu s menom "onnxruntime", nenájde ju (nainštalovaný je
+# onnxruntime-gpu, modul je ten istý) a doinštaluje CPU zostavu navrch — potom sa ONNX
+# počíta na procesore a meranie visí celé hodiny. Automatické doinštalovanie vypíname.
 export YOLO_AUTOINSTALL=false
 
 W="${1:-p2_c6_s1_best.pt}"
@@ -49,16 +49,16 @@ D="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 mkdir -p "$EXPORT_DIR"
 
 echo "###########################################################"
-echo "#  P10: экспорт и сравнение бэкендов, $W"
+echo "#  P10: export a porovnanie backendov, $W"
 echo "###########################################################"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 python -c "import torch, ultralytics; print('torch', torch.__version__, '| ultralytics', ultralytics.__version__)"
 
 echo
-echo "--- зависимости экспорта (ставятся один раз в окружение) ---"
-# Проверяем не наличие модуля, а наличие GPU-провайдера: пакеты onnxruntime и
-# onnxruntime-gpu ставятся под одним именем, и CPU-сборка перекрывает GPU-сборку.
-# Первый прогон из-за этого считал ONNX на процессоре и висел часами.
+echo "--- závislosti exportu (inštalujú sa raz do prostredia) ---"
+# Kontrolujeme nie prítomnosť modulu, ale prítomnosť GPU-providera: balíky onnxruntime a
+# onnxruntime-gpu sa inštalujú pod jedným menom a CPU zostava prekrýva GPU zostavu.
+# Prvý beh z tohto dôvodu počítal ONNX na procesore a visel celé hodiny.
 python - <<'PY' || pip install --quiet --force-reinstall --no-deps onnxruntime-gpu
 import sys
 try:
@@ -71,9 +71,9 @@ python - <<'PY' || pip install --quiet onnx onnxslim
 import importlib.util as u, sys
 sys.exit(0 if all(u.find_spec(m) for m in ("onnx", "onnxslim")) else 1)
 PY
-# TensorRT 11 новее, чем ожидает закреплённая ultralytics 8.4.53: в ней ещё
-# используется NetworkDefinitionCreationFlag.EXPLICIT_BATCH, убранный в TRT 11.
-# Поэтому версия закреплена на ветке 10.x.
+# TensorRT 11 je novší, než očakáva zafixovaná ultralytics 8.4.53: v nej sa ešte
+# používa NetworkDefinitionCreationFlag.EXPLICIT_BATCH, odstránený v TRT 11.
+# Preto je verzia zafixovaná na vetve 10.x.
 python -c "import tensorrt as trt; assert hasattr(trt.NetworkDefinitionCreationFlag, 'EXPLICIT_BATCH')" 2>/dev/null     || pip install --quiet 'tensorrt==10.16.1.11' || true
 python - <<'PY'
 import importlib.util as u
@@ -84,29 +84,29 @@ for m in ("onnx", "onnxslim", "onnxruntime", "tensorrt"):
         try:
             ver = " " + __import__(m).__version__
         except Exception:
-            ver = " (версия не читается)"
-    print("  %-14s %s%s" % (m, "есть" if spec else "НЕТ", ver))
+            ver = " (verzia sa nedá prečítať)"
+    print("  %-14s %s%s" % (m, "je" if spec else "CHÝBA", ver))
 PY
-# После доустановки проверяем, что CUDA цела: именно здесь ломался первый прогон.
-python -c "import torch; assert torch.cuda.is_available(), 'CUDA отвалилась после доустановки'; print('CUDA в порядке:', torch.cuda.get_device_name(0))"
+# Po doinštalovaní kontrolujeme, či je CUDA v poriadku: práve tu sa lámal prvý beh.
+python -c "import torch; assert torch.cuda.is_available(), 'CUDA vypadla po doinštalovaní'; print('CUDA v poriadku:', torch.cuda.get_device_name(0))"
 
 cp -f "$SRC" "$EXPORT_DIR/$W"
 
 for FMT in onnx engine; do
     echo
     echo "=========================================================="
-    echo "  ЭКСПОРТ -> $FMT"
+    echo "  EXPORT -> $FMT"
     echo "=========================================================="
     if [ -e "$EXPORT_DIR/${BASE}.$FMT" ]; then
-        echo "уже собрано, пропуск: $EXPORT_DIR/${BASE}.$FMT"
+        echo "už zostavené, preskakujem: $EXPORT_DIR/${BASE}.$FMT"
         continue
     fi
     python -u tools/export_backends.py \
         --weights "$EXPORT_DIR/$W" --formats "$FMT" --imgsz 1280 \
-        || echo "экспорт $FMT не удался — остальные шаги продолжаются"
+        || echo "export $FMT zlyhal — ostatné kroky pokračujú"
 done
 
-# Экспорт мог подменить onnxruntime на CPU-сборку — проверяем ещё раз перед замерами.
+# Export mohol vymeniť onnxruntime za CPU zostavu — pred meraniami kontrolujeme ešte raz.
 python - <<'PY' || pip install --quiet --force-reinstall --no-deps onnxruntime-gpu
 import sys
 try:
@@ -115,43 +115,43 @@ try:
 except Exception:
     sys.exit(1)
 PY
-python -c "import onnxruntime as ort; print('провайдеры перед замером:', ort.get_available_providers())"
+python -c "import onnxruntime as ort; print('providery pred meraním:', ort.get_available_providers())"
 
 echo
 echo "###########################################################"
-echo "#  Сравнение бэкендов: время и IoU на одних и тех же парах"
+echo "#  Porovnanie backendov: čas a IoU na tých istých pároch"
 echo "###########################################################"
 
 for EXT in pt onnx engine; do
     M="$EXPORT_DIR/${BASE}.$EXT"
     if [ ! -e "$M" ]; then
         echo
-        echo "--- $EXT: файла нет, пропуск"
+        echo "--- $EXT: súbor chýba, preskakujem"
         continue
     fi
     echo
     echo "=========================================================="
-    echo "  бэкенд: $EXT   ($(du -h "$M" | cut -f1))"
+    echo "  backend: $EXT   ($(du -h "$M" | cut -f1))"
     echo "=========================================================="
 
-    echo "  -- скорость --"
+    echo "  -- rýchlosť --"
     YOLO26_SEG_WEIGHTS="$M" python -u tools/benchmark_pipeline.py \
         --pairs-root "$D" --limit 8 --device cuda \
         --method yolo26_seg --no-artifacts 2>&1 \
-        | grep -E "^детектор|ИТОГО медиана|минимум|максимум|ЦЕЛЬ:" | sed 's|^|    |' \
-        || echo "    замер не прошёл"
+        | grep -E "^detektor|SPOLU medián|minimum|maximum|CIEĽ:" | sed 's|^|    |' \
+        || echo "    meranie neprebehlo"
 
-    echo "  -- качество (eval_cv, все пары) --"
+    echo "  -- kvalita (eval_cv, všetky páry) --"
     YOLO26_SEG_WEIGHTS="$M" python -u tools/eval_cv.py \
         --methods yolo26_seg --folds 5 --device auto \
         --dataset-root "$D" \
         --out-root "$PROJECT_DIR/results/eval_backend_$EXT" 2>&1 \
-        | grep -E "yolo26_seg: IoU|ВНИМАНИЕ" | sed 's|^|    |' \
-        || echo "    оценка не прошла"
+        | grep -E "yolo26_seg: IoU|POZOR" | sed 's|^|    |' \
+        || echo "    vyhodnotenie neprebehlo"
 done
 
 echo
 echo "###########################################################"
-echo "#  .onnx забирать на ноутбук; .engine пересобирать локально"
+echo "#  .onnx sťahovať na notebook; .engine zostavovať lokálne"
 echo "###########################################################"
 ls -la "$EXPORT_DIR"

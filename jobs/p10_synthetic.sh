@@ -1,18 +1,18 @@
 #!/bin/bash
-# P10: синтетические сцены из банка инстансов — данные без новых фотографий.
+# P10: syntetické scény z banky inštancií — dáta bez nových fotografií.
 #
-# Обоснование. Единственные два фактора с доказанным вкладом — это ДАННЫЕ:
-#   негативы из "после"     IoU 0.2962 -> 0.4687  (+0.173)
-#   внешний DWSD            среднее то же, но разброс между сидами упал в 10 раз
-# Новых фото и масок не будет, поэтому третий источник данных — синтез из уже имеющихся:
-# 445 инстансов мусора, вырезанных по ручным маскам, вклеиваются в проверенно чистые
-# снимки "после". Маска известна по построению, выравнивание не нужно (в отличие от
-# обратного направления, где паралакс после гомографии доходит до 440 px).
+# Zdôvodnenie. Jediné dva faktory s dokázaným prínosom sú DÁTA:
+#   negatívy z "po"         IoU 0.2962 -> 0.4687  (+0.173)
+#   externý DWSD            priemer rovnaký, ale rozptyl medzi sidmi klesol 10-krát
+# Nových fotiek a masiek nebude, preto tretí zdroj dát je syntéza z už existujúcich:
+# 445 inštancií smetí, vystrihnutých podľa ručných masiek, sa vlepuje do overene čistých
+# snímok "po". Maska je známa zo zostrojenia, zarovnanie netreba (na rozdiel od
+# opačného smeru, kde paralaxa po homografii dosahuje 440 px).
 #
-# Сетка: 4 варианта x 4 сида = 16 прогонов, лимит 4 узла.
-#   0 синтетических сцен (контроль) / 100 / 200 / 400
+# Mriežka: 4 varianty x 4 sidy = 16 behov, limit 4 uzly.
+#   0 syntetických scén (kontrola) / 100 / 200 / 400
 #
-#   sbatch --array=0-15%4 ~/dp/jobs/p10_synthetic.sh [эпох] [batch]
+#   sbatch --array=0-15%4 ~/dp/jobs/p10_synthetic.sh [epoch] [batch]
 
 #SBATCH --job-name=p10_synth
 #SBATCH --output=logs/%x_%A_%a.out
@@ -31,11 +31,11 @@ conda activate projekt-base
 EPOCHS="${1:-80}"
 BATCH="${2:-16}"
 
-# Позиционные аргументы, а не --export: SLURM на PERUN отвечает на
-# --export=ALL,VAR=... состоянием "user env retrieval failed requeued held".
+# Pozičné argumenty, a nie --export: SLURM na PERUN odpovedá na
+# --export=ALL,VAR=... stavom "user env retrieval failed requeued held".
 COUNTS=(0 100 200 400)
-# Вариант меняется быстрее сида: при `%4` одновременно идут четыре РАЗНЫХ варианта,
-# а не четыре сида одного. Так одновременные задачи не делят ни один каталог.
+# Variant sa mení rýchlejšie než sid: pri `%4` bežia naraz štyri RÔZNE varianty,
+# a nie štyri sidy jedného. Tak súbežné úlohy nezdieľajú ani jeden adresár.
 CFG_I=$(( SLURM_ARRAY_TASK_ID % 4 ))
 SEED=$(( SLURM_ARRAY_TASK_ID / 4 ))
 COUNT="${COUNTS[$CFG_I]}"
@@ -48,27 +48,27 @@ RUNS="$PROJECT_DIR/results/runs"
 RUN_NAME="p10_synth${COUNT}_s${SEED}"
 TOOLS="$HOME/dp/projekt/tools"
 
-echo "=== вариант: $COUNT синтетических сцен, сид $SEED ==="
+echo "=== variant: $COUNT syntetických scén, sid $SEED ==="
 
-# Подготовка данных вынесена в p10a_prep.sh и должна быть выполнена ДО этого массива.
-# Внутри массива её делать нельзя: при `%4` четыре одновременные задачи — это один и тот
-# же вариант с разными сидами, и все четыре полезли бы строить один каталог.
+# Príprava dát je vynesená do p10a_prep.sh a musí byť vykonaná PRED týmto poľom.
+# Vnútri poľa ju robiť nemožno: pri `%4` štyri súbežné úlohy sú jeden a ten
+# istý variant s rôznymi sidmi, a všetky štyri by sa pustili budovať jeden adresár.
 if [ ! -f "$DS/data.yaml" ]; then
-    echo "ОШИБКА: нет $DS/data.yaml — сначала прогоните p10a_prep.sh"
+    echo "CHYBA: chýba $DS/data.yaml — najprv spustite p10a_prep.sh"
     exit 1
 fi
 
 TR=$(ls "$DS/images/train" | wc -l)
 SY=$(ls "$DS/images/train" | grep -c "^synth__" || true)
 SY_VAL=$(ls "$DS/images/val" | grep -c "^synth__" || true)
-echo "train: $TR (синтетических $SY), val: $(ls "$DS/images/val" | wc -l)"
+echo "train: $TR (syntetických $SY), val: $(ls "$DS/images/val" | wc -l)"
 if [ "$SY_VAL" -ne 0 ]; then
-    echo "ОШИБКА: $SY_VAL синтетических тайлов в val — утечка сплита"
+    echo "CHYBA: $SY_VAL syntetických dlaždíc vo val — únik splitu"
     exit 1
 fi
 
 echo
-echo "=== обучение ==="
+echo "=== trénovanie ==="
 START=$(date +%s)
 python "$TOOLS/run_yolo_custom_train_v2.py" \
     --data "$DS/data.yaml" \
@@ -80,7 +80,7 @@ python "$TOOLS/run_yolo_custom_train_v2.py" \
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min ==="
 BEST="$RUNS/$RUN_NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${RUN_NAME}_best.pt"

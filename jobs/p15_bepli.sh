@@ -1,23 +1,23 @@
 #!/bin/bash
-# P15, шаг 1: скачивание и конвертация BePLi v2 — самый крупный оставшийся набор.
+# P15, krok 1: sťahovanie a konverzia BePLi v2 — najväčšia zostávajúca sada.
 #
-# 3722 изображения и 118 572 маски против 3813 объектов у DWSD, то есть в 31 раз
-# больше размеченных объектов. Домен — пляж: грунт вместо асфальта, но геометрия
-# съёмки (с руки, сверху вниз на землю) и морфология объектов те же.
+# 3722 obrázkov a 118 572 masiek oproti 3813 objektom u DWSD, teda 31-krát
+# viac označených objektov. Doména — pláž: podklad namiesto asfaltu, ale geometria
+# snímania (z ruky, zhora nadol na zem) a morfológia objektov sú rovnaké.
 #
-# ⚠️ ЛИЦЕНЗИЯ CC BY-NC-SA 4.0 — некоммерческая с наследованием, в отличие от
-# DWSD (CC BY 4.0). Веса, обученные с этими данными, наследуют притязание на
-# некоммерческое использование. Для дипломной работы это допустимо при указании
-# источника; для коммерческого развёртывания приложения — нет. Поэтому обучение
-# на BePLi ведётся ОТДЕЛЬНОЙ веткой, а не подмешивается в основные веса, пока
-# решение о коммерческом использовании не принято.
+# ⚠️ LICENCIA CC BY-NC-SA 4.0 — nekomerčná s dedením, na rozdiel od
+# DWSD (CC BY 4.0). Váhy trénované s týmito dátami dedia nárok na
+# nekomerčné použitie. Pre diplomovú prácu je to prípustné pri uvedení
+# zdroja; pre komerčné nasadenie aplikácie — nie. Preto trénovanie
+# na BePLi prebieha OSOBITNOU vetvou a nemieša sa do hlavných váh, kým
+# nie je prijaté rozhodnutie o komerčnom použití.
 #
-# Источник: SEANOE, DOI 10.17882/96963
+# Zdroj: SEANOE, DOI 10.17882/96963
 #
-# CPU-задача: качать и конвертировать на GPU-узле незачем.
+# CPU úloha: sťahovať a konvertovať na GPU uzle nemá zmysel.
 #
 #   sbatch ~/dp/jobs/p15_bepli.sh
-#   sbatch ~/dp/jobs/p15_bepli.sh 200      # быстрая проверка конвертера
+#   sbatch ~/dp/jobs/p15_bepli.sh 200      # rýchla kontrola konvertora
 
 #SBATCH --job-name=p15_bepli
 #SBATCH --output=logs/%x_%j.out
@@ -44,32 +44,32 @@ mkdir -p "$RAW"
 df -h "$PROJECT_DIR" | tail -1
 
 if [ ! -f "$ARCHIVE" ]; then
-    echo "=== скачивание (~8 ГБ) ==="
-    # -C - продолжает прерванную загрузку: 8 ГБ по одному заходу может не пройти.
+    echo "=== sťahovanie (~8 GB) ==="
+    # -C - pokračuje v prerušenom sťahovaní: 8 GB na jeden pokus nemusí prejsť.
     curl -L -C - --retry 5 --retry-delay 10 -o "$ARCHIVE" "$URL"
 else
-    echo "архив уже есть: $(du -h "$ARCHIVE" | cut -f1)"
+    echo "archív už existuje: $(du -h "$ARCHIVE" | cut -f1)"
 fi
 ls -la "$ARCHIVE"
 
 if [ ! -d "$RAW/extracted" ]; then
-    echo "=== распаковка ==="
+    echo "=== rozbalenie ==="
     mkdir -p "$RAW/extracted"
     tar -xzf "$ARCHIVE" -C "$RAW/extracted"
 fi
-echo "распаковано, верхний уровень:"
+echo "rozbalené, najvyššia úroveň:"
 ls "$RAW/extracted" | head -10
-echo "изображений найдено: $(find "$RAW/extracted" -type f \( -name '*.png' -o -name '*.jpg' \) | wc -l)"
-echo "JSON найдено:"
+echo "obrázkov nájdených: $(find "$RAW/extracted" -type f \( -name '*.png' -o -name '*.jpg' \) | wc -l)"
+echo "JSON nájdených:"
 find "$RAW/extracted" -name '*.json' -printf '  %s %p\n' 2>/dev/null | sort -rn | head -5
 
-# BePLi хранит ВСЕ 118 572 аннотации в RLE, а не полигонами — без декодера
-# конвертер даёт ноль объектов. pycocotools нужен только здесь.
+# BePLi ukladá VŠETKY 118 572 anotácie v RLE, a nie polygónmi — bez dekodéra
+# konvertor dáva nula objektov. pycocotools treba len tu.
 python -c "import pycocotools" 2>/dev/null || pip install --quiet pycocotools
-python -c "from pycocotools import mask; print('pycocotools готов')"
+python -c "from pycocotools import mask; print('pycocotools pripravený')"
 
 echo
-echo "=== конвертация в YOLO-seg (все 13 классов сводятся в один) ==="
+echo "=== konverzia do YOLO-seg (všetkých 13 tried sa zlučuje do jednej) ==="
 ARGS=""
 [ -n "$MAX_IMAGES" ] && ARGS="--max-images $MAX_IMAGES"
 python -u "$HOME/dp/projekt/tools/convert_external_dataset.py" \
@@ -77,9 +77,9 @@ python -u "$HOME/dp/projekt/tools/convert_external_dataset.py" \
     --val-ratio 0.1 --seed 0 --min-area 16 $ARGS
 
 echo
-echo "=== ИТОГ ==="
+echo "=== SÚHRN ==="
 for sp in train val; do
-    echo "  $sp: $(ls "$OUT/images/$sp" 2>/dev/null | wc -l) изображений"
+    echo "  $sp: $(ls "$OUT/images/$sp" 2>/dev/null | wc -l) obrázkov"
 done
 du -sh "$OUT" 2>/dev/null
 cat "$OUT/data.yaml" 2>/dev/null

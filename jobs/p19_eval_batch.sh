@@ -1,25 +1,25 @@
 #!/bin/bash
-# P19: оценка партии весов на полных сценах одним массивом.
+# P19: vyhodnotenie dávky váh na celých scénach jedným poľom.
 #
-# Список кандидатов задаётся ШАБЛОНОМ имени, а не вшит в скрипт: партии приходят
-# разные (p16_*, p10_synth*), и править файл под каждую — верный способ однажды
-# перепутать тег. Сортировка детерминированная, поэтому индекс массива всегда
-# указывает на один и тот же файл.
+# Zoznam kandidátov sa zadáva ŠABLÓNOU názvu, a nie je zadrôtovaný v skripte: dávky prichádzajú
+# rôzne (p16_*, p10_synth*), a upravovať súbor pre každú je istý spôsob, ako raz
+# poplietať tag. Triedenie je deterministické, preto index poľa vždy
+# ukazuje na ten istý súbor.
 #
-# Тег результата = имя весов без _best.pt плюс _v55, как у остальных пересчётов.
+# Tag výsledku = názov váh bez _best.pt plus _v55, ako pri ostatných prepočtoch.
 #
 #   sbatch --array=0-15%4 ~/dp/jobs/p19_eval_batch.sh 'p10_synth*_best.pt'
 #   sbatch --array=0-7%4  ~/dp/jobs/p19_eval_batch.sh 'p16_*_best.pt'
 #
-# Сколько задач нужно, покажет:
-#   ls /mnt/project/perun26011508/weights/<шаблон> | wc -l
+# Koľko úloh treba, ukáže:
+#   ls /mnt/project/perun26011508/weights/<šablóna> | wc -l
 #
-# ⚠️ Шаблон раскрывается в момент запуска КАЖДОЙ задачи, а не при подаче массива.
-# Если во время работы массива в каталог добавятся веса, подходящие под шаблон,
-# список вырастет и индексы сдвинутся — задача с номером N возьмёт уже другой файл.
-# Поэтому: подавать массив только когда партия весов ДОСОБРАНА, либо шаблоном,
-# который новые файлы не захватит. Каждая задача печатает "[N/ВСЕГО]" — если
-# «ВСЕГО» в логах разных задач одного массива различается, список поехал.
+# ⚠️ Šablóna sa rozbaľuje v okamihu spustenia KAŽDEJ úlohy, a nie pri zadaní poľa.
+# Ak sa počas behu poľa do adresára pridajú váhy zodpovedajúce šablóne,
+# zoznam narastie a indexy sa posunú — úloha s číslom N zoberie už iný súbor.
+# Preto: zadávať pole len keď je dávka váh DOKONČENÁ, alebo šablónou,
+# ktorú nové súbory nezachytia. Každá úloha vypisuje "[N/SPOLU]" — ak sa
+# «SPOLU» v logoch rôznych úloh jedného poľa líši, zoznam sa posunul.
 
 #SBATCH --job-name=p19_eval
 #SBATCH --output=logs/%x_%A_%a.out
@@ -39,20 +39,20 @@ cd "$HOME/dp/projekt"
 
 I="${SLURM_ARRAY_TASK_ID:-0}"
 PATTERN="${1:-p16_*_best.pt}"
-# Суффикс тега: _v55 для пересчётов 17.09, _fz для итоговой замороженной настройки.
-# Разные суффиксы нужны, чтобы новый прогон не перезаписал "latest" старого и числа
-# двух настроек фильтров не смешались в одной таблице.
+# Sufix tagu: _v55 pre prepočty z 17.09, _fz pre výslednú zmrazenú konfiguráciu.
+# Rôzne sufixy sú potrebné, aby nový beh neprepísal "latest" starého a čísla
+# dvoch nastavení filtrov sa nepomiešali v jednej tabuľke.
 SUFFIX="${2:-_v55}"
 D="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 
 # shellcheck disable=SC2206
 mapfile -t CANDIDATES < <(cd "$PROJECT_DIR/weights" && ls -1 $PATTERN 2>/dev/null | LC_ALL=C sort)
 if [ "${#CANDIDATES[@]}" -eq 0 ]; then
-    echo "ОШИБКА: по шаблону '$PATTERN' в $PROJECT_DIR/weights ничего не найдено"
+    echo "CHYBA: podľa šablóny '$PATTERN' sa v $PROJECT_DIR/weights nič nenašlo"
     exit 1
 fi
 if [ "$I" -ge "${#CANDIDATES[@]}" ]; then
-    echo "индекс $I вне списка (${#CANDIDATES[@]} кандидатов) — пропуск"
+    echo "index $I mimo zoznamu (${#CANDIDATES[@]} kandidátov) — preskakujem"
     exit 0
 fi
 
@@ -61,6 +61,6 @@ TAG="$(basename "$W" _best.pt)$SUFFIX"
 export YOLO26_SEG_WEIGHTS="$PROJECT_DIR/weights/$W"
 
 echo "=== [$((I+1))/${#CANDIDATES[@]}] $TAG ==="
-echo "    веса: $YOLO26_SEG_WEIGHTS"
+    echo "    váhy: $YOLO26_SEG_WEIGHTS"
 python -u tools/eval_cv.py --methods yolo26_seg --folds 5 --device auto \
     --dataset-root "$D" --out-root "$PROJECT_DIR/results/eval_$TAG"

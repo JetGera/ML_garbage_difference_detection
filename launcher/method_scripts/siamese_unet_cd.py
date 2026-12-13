@@ -417,9 +417,9 @@ class SiameseUnetCdRunner:
     def _resolve_weights_path(self, weights_path: str | Path | None) -> Path | None:
         """Explicit argument > env override > checkpoint discovery.
 
-        Тот же порядок, что у changeformer (CHANGEFORMER_WEIGHTS) и yolo26_seg
-        (YOLO26_SEG_WEIGHTS). Нужен, чтобы сравнивать чекпоинты одним протоколом
-        `eval_cv` без правки файлов на кластере.
+        Rovnaké poradie ako pri changeformer (CHANGEFORMER_WEIGHTS) a yolo26_seg
+        (YOLO26_SEG_WEIGHTS). Potrebné na porovnávanie checkpointov jedným protokolom
+        `eval_cv` bez úpravy súborov na klastri.
         """
         if weights_path is not None:
             return Path(weights_path)

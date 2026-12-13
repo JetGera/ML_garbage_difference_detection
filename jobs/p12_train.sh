@@ -1,9 +1,9 @@
 #!/bin/bash
-# P12, шаг 2: дообучение на исправленном наборе тайлов (55 сцен вместо 52).
+# P12, krok 2: dotrénovanie na opravenej sade dlaždíc (55 scén namiesto 52).
 #
-# Настройки — победителя P2 (SGD lr 0.01) на модели l, как в P4. Отличие от
-# p4_ours_only ровно одно: набор tiles_v2_neg вместо tiles_v1_neg. Два сида,
-# потому что одиночный прогон при разбросе 0.05-0.24 по IoU ничего не доказывает.
+# Nastavenia — víťaza P2 (SGD lr 0.01) na modeli l, ako v P4. Rozdiel oproti
+# p4_ours_only je presne jeden: sada tiles_v2_neg namiesto tiles_v1_neg. Dva sidy,
+# lebo jednotlivý beh pri rozptyle 0.05-0.24 podľa IoU nič nedokazuje.
 #
 #   sbatch --array=0-1%2 ~/dp/jobs/p12_train.sh
 
@@ -27,8 +27,8 @@ DATA="$PROJECT_DIR/datasets/tiles_v2_neg/data.yaml"
 RUNS="$PROJECT_DIR/results/runs"
 NAME="p12_v2_s${SEED}"
 
-[ -f "$DATA" ] || { echo "ОШИБКА: нет $DATA — сначала p12_tiles.sh"; exit 1; }
-echo "=== $NAME | набор: $DATA ==="
+[ -f "$DATA" ] || { echo "CHYBA: chýba $DATA — najprv p12_tiles.sh"; exit 1; }
+echo "=== $NAME | sada: $DATA ==="
 
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
     --data "$DATA" \
@@ -42,6 +42,6 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 BEST="$RUNS/$NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${NAME}_best.pt"
-    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "лучший mAP50(M)=%.4f на эпохе %s\n", m, e}' \
+    awk -F, 'NR>1 {if ($14+0>m) {m=$14+0; e=$1}} END {printf "najlepší mAP50(M)=%.4f na epoche %s\n", m, e}' \
         "$RUNS/$NAME/results.csv"
 fi

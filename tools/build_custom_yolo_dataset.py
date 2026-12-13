@@ -29,12 +29,12 @@ _TRAILING_NUMBER_RE = re.compile(r"^(?P<prefix>.*?)[\s_\-]*(?P<num>\d+)$")
 
 
 def _parse_numbered_name(path: Path) -> Tuple[str, str | None]:
-    """Разбирает 'before (1).jpg' и 'before 1.jpg' в ('before', '1').
+    """Rozparsuje 'before (1).jpg' a 'before 1.jpg' na ('before', '1').
 
-    Скобочную форму в наборе не использует ни один файл — реальные имена это
-    'before 1.JPG' / 'mask 1.png'. Пока разбиралась только скобочная, ключ всегда
-    получался None, словарь пар перезаписывался, и из папок с двумя парами
-    (43, 44, 45) бралась одна. Разбор хвостового числа возвращает эти три пары.
+    Zátvorkovú formu v datasete nepoužíva žiadny súbor — skutočné názvy sú
+    'before 1.JPG' / 'mask 1.png'. Kým sa parsovala iba zátvorková, kľúč bol vždy
+    None, slovník párov sa prepisoval a z priečinkov s dvoma pármi
+    (43, 44, 45) sa bral jeden. Parsovanie koncového čísla vracia tieto tri páry.
     """
     stem = path.stem.lower()
     if "(" in stem and ")" in stem:
@@ -203,15 +203,15 @@ def add_after_negatives(
 
 
 # ---------------------------------------------------------------------------
-# Tiling (задача P1): нарезка под тот же масштаб, в котором работает инференс.
+# Tiling (úloha P1): rezanie na rovnakú mierku, v akej pracuje inferencia.
 #
-# Зачем: обучение отдавало целые кадры (3024x4032 -> сжатие до imgsz=1280,
-# объекты уменьшаются втрое), а инференс режет то же фото на тайлы 1280 в
-# нативном разрешении. Модель училась на мелком, а работала на крупном:
-# 13 из 23 промахов гибрида (57%) -- сцены с conf=0.00 на фото "до".
+# Prečo: tréning dostával celé snímky (3024x4032 -> zmenšenie na imgsz=1280,
+# objekty sa zmenšia trojnásobne), kým inferencia reže tú istú fotku na dlaždice 1280 v
+# natívnom rozlíšení. Model sa učil na malom, ale pracoval na veľkom:
+# 13 z 23 netrafení hybridu (57 %) -- scény s conf=0.00 na fotke "pred".
 #
-# Сетка ОБЯЗАНА совпадать с inference.py::_build_tile_starts, иначе
-# рассогласование останется. Любая правка там -- правка и здесь.
+# Mriežka MUSÍ zodpovedať inference.py::_build_tile_starts, inak
+# nesúlad zostane. Každá úprava tam je úpravou aj tu.
 # ---------------------------------------------------------------------------
 
 TILE_SIZE_DEFAULT = 1280
@@ -219,7 +219,7 @@ TILE_OVERLAP_DEFAULT = 0.30
 
 
 def _tile_starts(size: int, tile_size: int, stride: int) -> List[int]:
-    """Копия inference.py::_build_tile_starts. Последний тайл прижат к краю."""
+    """Kópia inference.py::_build_tile_starts. Posledná dlaždica je pritlačená k okraju."""
     if size <= tile_size:
         return [0]
     starts = list(range(0, max(1, size - tile_size + 1), max(1, stride)))
@@ -230,7 +230,7 @@ def _tile_starts(size: int, tile_size: int, stride: int) -> List[int]:
 
 
 def _iter_tiles(height: int, width: int, tile_size: int, overlap_ratio: float):
-    """Отдаёт (y0, x0, y1, x1) в том же порядке, что и инференс."""
+    """Vracia (y0, x0, y1, x1) v rovnakom poradí ako inferencia."""
     overlap_px = max(0, int(tile_size * overlap_ratio))
     stride = max(32, tile_size - overlap_px)
     for y0 in _tile_starts(height, tile_size, stride):
@@ -239,7 +239,7 @@ def _iter_tiles(height: int, width: int, tile_size: int, overlap_ratio: float):
 
 
 def _pad_to_square(img: np.ndarray, tile_size: int) -> np.ndarray:
-    """Дополняет нулями до tile_size x tile_size, как inference.py перед батчем."""
+    """Doplní nulami na tile_size x tile_size, ako inference.py pred batchom."""
     th, tw = img.shape[:2]
     if th == tile_size and tw == tile_size:
         return img
@@ -250,7 +250,7 @@ def _pad_to_square(img: np.ndarray, tile_size: int) -> np.ndarray:
 
 
 def _keep_empty_tile(key: str, ratio: float) -> bool:
-    """Детерминированный отбор пустых тайлов: один и тот же набор при каждом запуске."""
+    """Deterministický výber prázdnych dlaždíc: rovnaká množina pri každom spustení."""
     if ratio >= 1.0:
         return True
     if ratio <= 0.0:
@@ -272,7 +272,7 @@ def _load_pair(before_path: Path, mask_path: Path):
 
 
 def _collect_before_mask_pairs(folder: Path) -> List[Tuple[Path, Path]]:
-    """Пары (before, mask) в папке-сцене; логика сопоставления как в build_dataset."""
+    """Páry (before, mask) v priečinku-scéne; logika priraďovania ako v build_dataset."""
     images = _list_images(folder)
     if not images:
         return []
@@ -315,17 +315,17 @@ def build_tiled_dataset(
     full_frame_negatives: int = 0,
     extra_src_roots: List[Path] | None = None,
 ) -> None:
-    """Режет сцены на тайлы; маски режутся синхронно с изображением.
+    """Reže scény na dlaždice; masky sa režú synchrónne s obrázkom.
 
-    Сплит делается ПО СЦЕНЕ, а не по тайлу: соседние тайлы перекрываются на 30%,
-    и разнос их между train и val был бы утечкой. По той же причине в режиме
-    include_full_frames полный кадр сцены получает ТОТ ЖЕ сплит, что её тайлы:
-    иначе объекты из train-тайлов попали бы в val целым кадром.
+    Split sa robí PODĽA SCÉNY, nie podľa dlaždice: susedné dlaždice sa prekrývajú o 30 %,
+    a ich rozdelenie medzi train a val by bolo únikom. Z rovnakého dôvodu v režime
+    include_full_frames dostane celá snímka scény TEN ISTÝ split ako jej dlaždice:
+    inak by sa objekty z train dlaždíc dostali do val celou snímkou.
 
-    include_full_frames возвращает контекст сцены, который теряется на тайле
-    (тайл 1280 это ~1/15 кадра). Измерено 7 сентября 2026: чистые тайлы дают
-    IoU 0.296 против 0.383 у полных кадров, а тайлы с негативами 0.469.
-    Смесь должна дать масштаб от тайлов и контекст от полных кадров.
+    include_full_frames vracia kontext scény, ktorý sa na dlaždici stráca
+    (dlaždica 1280 je ~1/15 snímky). Zmerané 7. septembra 2026: čisté dlaždice dávajú
+    IoU 0.296 oproti 0.383 pri celých snímkach, a dlaždice s negatívmi 0.469.
+    Zmes má dať mierku z dlaždíc a kontext z celých snímok.
     """
     # Syntetické scény žijú v samostatnom koreni, nie v `!masks_for_training` — ten
     # číta aj `discover_pairs()` pre evaluáciu, a primiešať tam syntetiku by znamenalo
@@ -404,7 +404,7 @@ def build_tiled_dataset(
                 _write_tile(image_tile, polygons, tile_key, split, out_w, out_h)
                 stats["per_split"][split] += 1
 
-    # Полные кадры: тот же сплит, что у тайлов этой сцены (ключ = folder.name).
+    # Celé snímky: rovnaký split ako dlaždice tejto scény (kľúč = folder.name).
     if include_full_frames:
         for folder in folders:
             split, is_synthetic = _scene_split(folder.name, train_ratio, val_ratio)
@@ -423,7 +423,7 @@ def build_tiled_dataset(
                 stats["full_frames"] = stats.get("full_frames", 0) + 1
                 stats["per_split"][split] += 1
 
-    # Полные кадры "после" как негативы — контекст чистой сцены целиком.
+    # Celé snímky "po" ako negatívy — kontext celej čistej scény.
     if include_full_frames and full_frame_negatives > 0:
         written_ff = 0
         for folder in folders:
@@ -447,8 +447,8 @@ def build_tiled_dataset(
             stats["per_split"]["train"] += 1
         stats["full_frame_neg"] = written_ff
 
-    # Негативы из фото "после": проверенно чистые версии тех же сцен.
-    # Прямое лекарство от ложных больших площадей на гравии и асфальте.
+    # Negatívy z fotiek "po": overené čisté verzie tých istých scén.
+    # Priamy liek na falošné veľké plochy na štrku a asfalte.
     if after_negatives > 0:
         written = 0
         for folder in folders:
@@ -487,25 +487,25 @@ def build_tiled_dataset(
             + stats.get("full_frames", 0) + stats.get("full_frame_neg", 0))
     stride = tile_size - int(tile_size * tile_overlap)
     print("")
-    print("=== Тайловая нарезка ===")
-    print("  тайл %d, перекрытие %.2f (шаг %d)" % (tile_size, tile_overlap, stride))
-    print("  сцен обработано:      %d" % stats["scenes"])
-    print("  тайлов просмотрено:   %d" % stats["tiles_total"])
-    print("    из них с мусором:   %d" % stats["tiles_with_trash"])
-    print("    пустых:             %d -> взято %d (доля %.2f)" % (
+    print("=== Dlaždicové rezanie ===")
+    print("  dlaždica %d, prekrytie %.2f (krok %d)" % (tile_size, tile_overlap, stride))
+    print("  spracovaných scén:    %d" % stats["scenes"])
+    print("  prezretých dlaždíc:   %d" % stats["tiles_total"])
+    print("    z toho s odpadom:   %d" % stats["tiles_with_trash"])
+    print("    prázdnych:          %d -> vzaté %d (podiel %.2f)" % (
         stats["tiles_empty_seen"], stats["tiles_empty_kept"], empty_ratio))
-    print("  негативов из 'после': %d" % stats["tiles_after_neg"])
+    print("  negatívov z 'po':     %d" % stats["tiles_after_neg"])
     if stats.get("full_frames"):
-        print("  полных кадров:        %d" % stats["full_frames"])
+        print("  celých snímok:        %d" % stats["full_frames"])
     if stats.get("full_frame_neg"):
-        print("  полных негативов:     %d" % stats["full_frame_neg"])
-    print("  ИТОГО в датасете:     %d" % kept)
-    print("  по сплитам: train %d, val %d, test %d" % (
+        print("  celých negatívov:     %d" % stats["full_frame_neg"])
+    print("  SPOLU v datasete:     %d" % kept)
+    print("  podľa splitov: train %d, val %d, test %d" % (
         stats["per_split"]["train"], stats["per_split"]["val"], stats["per_split"]["test"]))
     if stats["skipped_pairs"]:
-        print("  пропущено пар (нечитаемых): %d" % stats["skipped_pairs"])
+        print("  preskočených párov (nečitateľných): %d" % stats["skipped_pairs"])
     if dry_run:
-        print("  DRY RUN -- ничего не записано")
+        print("  DRY RUN -- nič sa nezapísalo")
 
 
 def build_dataset(
@@ -643,34 +643,34 @@ def main() -> None:
     parser.add_argument(
         "--tiles",
         action="store_true",
-        help="Тайловый режим: резать сцены на тайлы под масштаб инференса (задача P1).",
+        help="Dlaždicový režim: rezať scény na dlaždice podľa mierky inferencie (úloha P1).",
     )
-    parser.add_argument("--tile-size", type=int, default=TILE_SIZE_DEFAULT, help="Сторона тайла в px.")
+    parser.add_argument("--tile-size", type=int, default=TILE_SIZE_DEFAULT, help="Strana dlaždice v px.")
     parser.add_argument(
         "--tile-overlap", type=float, default=TILE_OVERLAP_DEFAULT,
-        help="Доля перекрытия тайлов (должна совпадать с tile_overlap_ratio в config.py).",
+        help="Podiel prekrytia dlaždíc (musí zodpovedať tile_overlap_ratio v config.py).",
     )
     parser.add_argument(
         "--empty-ratio", type=float, default=0.15,
-        help="Какую долю пустых тайлов оставить как фон (0 = ни одного, 1 = все).",
+        help="Aký podiel prázdnych dlaždíc ponechať ako pozadie (0 = žiadna, 1 = všetky).",
     )
     parser.add_argument(
         "--no-pad-tiles", action="store_true",
-        help="Не дополнять краевые тайлы нулями до квадрата (по умолчанию дополняем, как инференс).",
+        help="Nedopĺňať okrajové dlaždice nulami do štvorca (predvolene dopĺňame, ako inferencia).",
     )
-    parser.add_argument("--jpeg-quality", type=int, default=95, help="Качество JPEG для тайлов.")
+    parser.add_argument("--jpeg-quality", type=int, default=95, help="Kvalita JPEG pre dlaždice.")
     parser.add_argument(
         "--mixed", action="store_true",
-        help="Смесь: тайлы + полные кадры (контекст) + негативы. Требует --tiles.",
+        help="Zmes: dlaždice + celé snímky (kontext) + negatívy. Vyžaduje --tiles.",
     )
     parser.add_argument(
         "--full-frame-negatives", type=int, default=0,
-        help="Сколько полных кадров 'после' добавить как фон (только с --mixed).",
+        help="Koľko celých snímok 'po' pridať ako pozadie (iba s --mixed).",
     )
     parser.add_argument(
         "--extra-src-root", type=Path, action="append", default=None, dest="extra_src_roots",
-        help="Дополнительный корень со сценами (можно повторять). Для синтетики: "
-             "она лежит отдельно, чтобы не попасть в !masks_for_training, который читает eval.",
+        help="Dodatočný koreň so scénami (dá sa opakovať). Pre syntetiku: "
+             "leží osobitne, aby sa nedostala do !masks_for_training, ktorý číta eval.",
     )
 
     args = parser.parse_args()

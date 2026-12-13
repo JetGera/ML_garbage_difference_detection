@@ -1,15 +1,15 @@
 #!/bin/bash
-# P1, шаг 2: тайловое дообучение YOLO26m-seg поверх TACO-чекпоинта.
+# P1, krok 2: dlaždicové dotrénovanie YOLO26m-seg nad TACO checkpointom.
 #
-# Цель прогона — побить IoU 0.334. Причина, по которой он первый в очереди:
-# обучение и инференс работали в разном масштабе, из-за чего 13 из 23 промахов
-# гибрида (57%) — сцены, где детектор на "до" не находил ничего.
+# Cieľ behu — prekonať IoU 0.334. Dôvod, prečo je prvý v rade:
+# trénovanie a inferencia bežali v rôznej mierke, preto 13 z 23 chýb
+# hybridu (57%) sú scény, kde detektor na "pred" nenašiel nič.
 #
 #   sbatch ~/dp/jobs/p1_train.sh tiles_v1     p1_tiles_base
-#   sbatch ~/dp/jobs/p1_train.sh tiles_v1_neg p1_tiles_neg  [эпох] [batch]
+#   sbatch ~/dp/jobs/p1_train.sh tiles_v1_neg p1_tiles_neg  [epoch] [batch]
 #
-# Аргументы позиционные, а не через --export: SLURM на PERUN отвечает на --export=ALL,VAR=...
-# состоянием "user env retrieval failed requeued held" и задача не стартует.
+# Argumenty sú pozičné, nie cez --export: SLURM na PERUN odpovedá na --export=ALL,VAR=...
+# stavom "user env retrieval failed requeued held" a úloha sa nespustí.
 
 #SBATCH --job-name=p1_train
 #SBATCH --output=%x_%j.out
@@ -35,16 +35,16 @@ WEIGHTS="$PROJECT_DIR/weights/yolo26m_seg_taco_best.pt"
 RUNS="$PROJECT_DIR/results/runs"
 
 echo "==========================================================="
-echo " Job:     $SLURM_JOB_ID на $(hostname)"
-echo " Датасет: $DATA"
-echo " Веса:    $WEIGHTS"
-echo " Прогон:  $RUN_NAME | эпох $EPOCHS | batch $BATCH | workers $SLURM_CPUS_PER_TASK"
+echo " Job:     $SLURM_JOB_ID na $(hostname)"
+echo " Dataset: $DATA"
+echo " Váhy:    $WEIGHTS"
+echo " Beh:     $RUN_NAME | epoch $EPOCHS | batch $BATCH | workers $SLURM_CPUS_PER_TASK"
 echo "==========================================================="
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
-[ -f "$DATA" ] || { echo "ОШИБКА: нет $DATA — сначала p1_tiles.sh"; exit 1; }
-[ -f "$WEIGHTS" ] || { echo "ОШИБКА: нет $WEIGHTS"; exit 1; }
-echo "тайлов train: $(ls "$PROJECT_DIR/datasets/$DATASET/images/train" | wc -l), val: $(ls "$PROJECT_DIR/datasets/$DATASET/images/val" | wc -l)"
+[ -f "$DATA" ] || { echo "CHYBA: chýba $DATA — najprv p1_tiles.sh"; exit 1; }
+[ -f "$WEIGHTS" ] || { echo "CHYBA: chýba $WEIGHTS"; exit 1; }
+echo "dlaždíc train: $(ls "$PROJECT_DIR/datasets/$DATASET/images/train" | wc -l), val: $(ls "$PROJECT_DIR/datasets/$DATASET/images/val" | wc -l)"
 echo
 
 START=$(date +%s)
@@ -62,16 +62,16 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 
 END=$(date +%s)
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин $(( (END-START)%60 )) с ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min $(( (END-START)%60 )) s ==="
 BEST="$RUNS/$RUN_NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     ls -lh "$BEST"
-    # Копия в weights/ под понятным именем — оттуда её забирать на локальную машину.
+    # Kópia vo weights/ pod zrozumiteľným názvom — odtiaľ ju sťahovať na lokálny stroj.
     cp "$BEST" "$PROJECT_DIR/weights/${RUN_NAME}_best.pt"
-    echo "скопировано: $PROJECT_DIR/weights/${RUN_NAME}_best.pt"
+    echo "skopírované: $PROJECT_DIR/weights/${RUN_NAME}_best.pt"
     echo
-    echo "--- метрики последней эпохи ---"
-    tail -2 "$RUNS/$RUN_NAME/results.csv" 2>/dev/null || echo "results.csv не найден"
+    echo "--- metriky poslednej epochy ---"
+    tail -2 "$RUNS/$RUN_NAME/results.csv" 2>/dev/null || echo "results.csv sa nenašiel"
 else
-    echo "ВНИМАНИЕ: best.pt не создан, смотри лог выше"
+    echo "POZOR: best.pt sa nevytvoril, pozri log vyššie"
 fi

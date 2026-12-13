@@ -1,12 +1,12 @@
 #!/bin/bash
-# P10b: оценка всех весов P10 на 55 полных сценах.
+# P10b: vyhodnotenie všetkých váh P10 na 55 celých scénach.
 #
-# Валидационный mAP50 для отбора не годится — доказано дважды: корреляция с итоговым
-# IoU 0.195, а P17 показал самую тесную валидацию (разброс 0.027) и хвост рейтинга
-# по IoU (разброс 0.130). Поэтому каждый прогон меряется eval_cv отдельно.
+# Validačný mAP50 na výber nevhodný — dokázané dvakrát: korelácia s výsledným
+# IoU 0.195, a P17 ukázal najtesnejšiu validáciu (rozptyl 0.027) a chvost rebríčka
+# podľa IoU (rozptyl 0.130). Preto sa každý beh meria eval_cv osobitne.
 #
-# Главный вопрос P10 — не среднее, а РАЗБРОС между сидами. Ответ даёт только
-# полный набор из четырёх сидов на вариант.
+# Hlavná otázka P10 — nie priemer, ale ROZPTYL medzi sidmi. Odpoveď dáva len
+# úplná sada štyroch sidov na variant.
 #
 #   sbatch --array=0-15%4 ~/dp/jobs/p10b_eval.sh
 
@@ -36,7 +36,7 @@ TAG="${NAME}_v55"
 export YOLO26_SEG_WEIGHTS="$PROJECT_DIR/weights/${NAME}_best.pt"
 
 if [ ! -f "$YOLO26_SEG_WEIGHTS" ]; then
-    echo "ПРОПУСК: нет $YOLO26_SEG_WEIGHTS (прогон обучения не дошёл до конца)"
+    echo "PRESKAKUJEM: chýba $YOLO26_SEG_WEIGHTS (beh trénovania nedošiel do konca)"
     exit 0
 fi
 

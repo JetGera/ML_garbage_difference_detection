@@ -1,18 +1,18 @@
 #!/bin/bash
-# P14: TensorRT-движок — что реально удалось собрать и сколько это даёт.
+# P14: TensorRT engine — čo sa reálne podarilo zostaviť a koľko to dáva.
 #
-# История трёх попыток, ради которой этот файл и написан так:
-#   1. dynamic=True, батч не задан  -> движок собрался, но профиль принимал ОДНУ
-#      картинку. Все 38 сцен с тайлингом падали с IndexError, 17 мелких проходили;
-#      в сводке это выглядело как «IoU 0.4997 (n=17)», то есть как потеря качества,
-#      хотя две трети данных просто не обработались.
-#   2. dynamic=True, batch=4, workspace 8 ГБ  -> сборка упала: TensorRT запросил 8.59 ГБ.
-#   3. dynamic=True, batch=4, workspace 32 ГБ -> сборка упала иначе: при динамических
-#      формах и батче 4 автотюнер перебирает тактики на 352 ГБ, чего нет и на H200.
+# História troch pokusov, kvôli ktorej je tento súbor napísaný takto:
+#   1. dynamic=True, batch nezadaný  -> engine sa zostavil, ale profil prijímal JEDEN
+#      obrázok. Všetkých 38 scén s dlaždicovaním padalo na IndexError, 17 malých prešlo;
+#      v súhrne to vyzeralo ako «IoU 0.4997 (n=17)», teda ako strata kvality,
+#      hoci dve tretiny dát sa jednoducho nespracovali.
+#   2. dynamic=True, batch=4, workspace 8 GB  -> zostavenie zlyhalo: TensorRT si vyžiadal 8.59 GB.
+#   3. dynamic=True, batch=4, workspace 32 GB -> zostavenie zlyhalo inak: pri dynamických
+#      tvaroch a batchi 4 autotuner prechádza taktiky na 352 GB, čo nemá ani H200.
 #
-# Отсюда рабочая конфигурация: ФИКСИРОВАННЫЕ формы, батч 1, а пайплайн шлёт тайлы
-# по одному. Батчинг тайлов при этом теряется, поэтому сравнивать надо не с обычным
-# прогоном .pt, а с .pt в той же конфигурации — иначе разница будет не про TensorRT.
+# Odtiaľ funkčná konfigurácia: FIXNÉ tvary, batch 1, a pipeline posiela dlaždice
+# po jednej. Batching dlaždíc sa tým stráca, preto porovnávať treba nie s obyčajným
+# behom .pt, ale s .pt v rovnakej konfigurácii — inak rozdiel nebude o TensorRT.
 #
 #   sbatch ~/dp/jobs/p14_engine.sh
 #   sbatch ~/dp/jobs/p14_engine.sh p4_mix_s0_best.pt
@@ -44,16 +44,16 @@ ENGINE="$EXPORT_DIR/${BASE}.engine"
 cp -f "$PROJECT_DIR/weights/$W" "$EXPORT_DIR/$W"
 rm -f "$ENGINE"
 
-echo "=== сборка движка: фиксированные формы, батч 1, рабочая область $WORKSPACE ГБ ==="
+echo "=== zostavenie engine: fixné tvary, batch 1, pracovná oblasť $WORKSPACE GB ==="
 python -u tools/export_backends.py --weights "$EXPORT_DIR/$W" \
     --formats engine --imgsz 1280 --batch 1 --no-dynamic --workspace "$WORKSPACE"
 
 if [ ! -e "$ENGINE" ]; then
-    echo "ОШИБКА: движок не собрался — дальше мерить нечего"
+    echo "CHYBA: engine sa nezostavil — ďalej nie je čo merať"
     exit 1
 fi
 
-# Сравниваем две конфигурации, различающиеся ТОЛЬКО бэкендом.
+# Porovnávame dve konfigurácie, ktoré sa líšia IBA backendom.
 for BACKEND in engine pt; do
     case "$BACKEND" in
         engine) M="$ENGINE" ;;
@@ -61,20 +61,20 @@ for BACKEND in engine pt; do
     esac
     echo
     echo "=========================================================="
-    echo "  $BACKEND, тайлы по одному   ($(du -h "$M" | cut -f1))"
+    echo "  $BACKEND, dlaždice po jednej   ($(du -h "$M" | cut -f1))"
     echo "=========================================================="
     YOLO26_SEG_WEIGHTS="$M" YOLO26_TILE_BATCH=1 python -u tools/benchmark_pipeline.py \
         --pairs-root "$D" --limit 8 --device cuda \
         --method yolo26_seg --no-artifacts 2>&1 \
-        | grep -E "^детектор|ИТОГО медиана|минимум|максимум|ЦЕЛЬ:|VRAM пик|ПАМЯТЬ" | sed 's|^|    |'
+        | grep -E "^detektor|SPOLU medián|minimum|maximum|CIEĽ:|VRAM špička|PAMÄŤ" | sed 's|^|    |'
 
-    echo "  -- качество --"
+    echo "  -- kvalita --"
     YOLO26_SEG_WEIGHTS="$M" YOLO26_TILE_BATCH=1 python -u tools/eval_cv.py \
         --methods yolo26_seg --folds 5 --device auto --dataset-root "$D" \
         --out-root "$PROJECT_DIR/results/eval_b1_$BACKEND" 2>&1 \
-        | grep -E "yolo26_seg: IoU|ВНИМАНИЕ|без маски" | sed 's|^|    |'
+        | grep -E "yolo26_seg: IoU|POZOR|bez masky" | sed 's|^|    |'
 done
 
 echo
-echo "Опорные числа .pt при штатном батче тайлов 4: IoU 0.6074, детектор 1242 мс."
-echo "Если движок не быстрее .pt в той же конфигурации — TensorRT этому пайплайну не нужен."
+echo "Referenčné čísla .pt pri štandardnom batchi dlaždíc 4: IoU 0.6074, detektor 1242 ms."
+echo "Ak engine nie je rýchlejší než .pt v rovnakej konfigurácii — TensorRT tomuto pipeline netreba."

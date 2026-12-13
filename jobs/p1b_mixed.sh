@@ -1,13 +1,13 @@
 #!/bin/bash
-# P1b: обучение на СМЕСИ — тайлы (масштаб) + полные кадры (контекст) + негативы.
+# P1b: trénovanie na ZMESI — dlaždice (mierka) + celé snímky (kontext) + negatívy.
 #
-# Обоснование из P1 (7 сентября 2026):
-#   только тайлы        IoU 0.2962  — теряется контекст сцены
-#   полные кадры (база) IoU 0.3834
-#   тайлы + негативы    IoU 0.4687  — негативы дали +0.173
-# Гипотеза: смесь даёт масштаб от тайлов и контекст от полных кадров -> выше 0.469.
+# Zdôvodnenie z P1 (7. septembra 2026):
+#   len dlaždice           IoU 0.2962  — stráca sa kontext scény
+#   celé snímky (báza)  IoU 0.3834
+#   dlaždice + negatívy    IoU 0.4687  — negatívy dali +0.173
+# Hypotéza: zmes dáva mierku z dlaždíc a kontext z celých snímok -> vyššie ako 0.469.
 #
-#   sbatch ~/dp/jobs/p1b_mixed.sh [эпох] [batch]
+#   sbatch ~/dp/jobs/p1b_mixed.sh [epoch] [batch]
 
 #SBATCH --job-name=p1b_mixed
 #SBATCH --output=%x_%j.out
@@ -30,8 +30,8 @@ SRC="$PROJECT_DIR/datasets/Dataset/!masks_for_training"
 RUNS="$PROJECT_DIR/results/runs"
 RUN_NAME="p1b_mixed"
 
-echo "=== 1/2 сборка смешанного датасета ==="
-# Сплит по сцене — единый для тайлов и полных кадров, иначе утечка.
+echo "=== 1/2 zostavenie zmiešaného datasetu ==="
+# Split podľa scény — jednotný pre dlaždice aj celé snímky, inak vzniká únik.
 python "$HOME/dp/projekt/tools/build_custom_yolo_dataset.py" --tiles --mixed \
     --src-root "$SRC" \
     --out-root "$DS" \
@@ -41,12 +41,12 @@ python "$HOME/dp/projekt/tools/build_custom_yolo_dataset.py" --tiles --mixed \
     --full-frame-negatives 30
 
 echo
-echo "состав train: $(ls "$DS/images/train" | wc -l), val: $(ls "$DS/images/val" | wc -l)"
-echo "  полных кадров в val: $(ls "$DS/images/val" | grep -c "__full" || echo 0)"
-echo "  тайлов в val:        $(ls "$DS/images/val" | grep -vc "__full" || echo 0)"
+echo "zloženie train: $(ls "$DS/images/train" | wc -l), val: $(ls "$DS/images/val" | wc -l)"
+echo "  celých snímok vo val: $(ls "$DS/images/val" | grep -c "__full" || echo 0)"
+echo "  dlaždíc vo val:        $(ls "$DS/images/val" | grep -vc "__full" || echo 0)"
 
 echo
-echo "=== 2/2 обучение ==="
+echo "=== 2/2 trénovanie ==="
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 START=$(date +%s)
 python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
@@ -62,12 +62,12 @@ python "$HOME/dp/projekt/tools/run_yolo_custom_train_v2.py" \
 END=$(date +%s)
 
 echo
-echo "=== ГОТОВО за $(( (END-START)/60 )) мин ==="
+echo "=== HOTOVO za $(( (END-START)/60 )) min ==="
 BEST="$RUNS/$RUN_NAME/weights/best.pt"
 if [ -f "$BEST" ]; then
     cp "$BEST" "$PROJECT_DIR/weights/${RUN_NAME}_best.pt"
     ls -lh "$PROJECT_DIR/weights/${RUN_NAME}_best.pt"
     tail -2 "$RUNS/$RUN_NAME/results.csv"
 else
-    echo "ВНИМАНИЕ: best.pt не создан"
+    echo "POZOR: best.pt sa nevytvoril"
 fi

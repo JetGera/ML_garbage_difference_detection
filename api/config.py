@@ -54,9 +54,9 @@ class ApiConfig:
 
 def load_config() -> ApiConfig:
     return ApiConfig(
-        # Запасное значение совпадает с поставляемым в api/.env. Раньше здесь стояло
-        # "yolo26_seg": запуск API в обход run-api.ps1 молча давал другой путь вердикта
-        # (без фьюжна, анти-тампера и гейтов), и отличить это по ответу было нельзя.
+        # Záložná hodnota sa zhoduje s dodávanou v api/.env. Predtým tu stálo
+        # "yolo26_seg": spustenie API mimo run-api.ps1 ticho dávalo inú cestu verdiktu
+        # (bez fúzie, anti-tampera a gate-ov), a podľa odpovede sa to nedalo rozoznať.
         method_id=os.getenv("METHOD_ID", "hybrid").strip(),
         device=os.getenv("DEVICE", "auto").strip(),
         force_cpu=os.getenv("FORCE_CPU", "").strip().lower() in {"1", "true", "yes"},

@@ -1,8 +1,8 @@
 #!/bin/bash
-# P2, шаг 2: оценка всех весов перебора на полных сценах (метрика №1 — совпадение масок).
+# P2, krok 2: vyhodnotenie všetkých váh z prehľadávania na celých scénach (metrika č. 1 — zhoda masiek).
 #
-# Массивом, потому что на PERUN лимит 4 узла; %4 держит ровно четыре в работе.
-# Индекс массива -> файл весов из отсортированного списка p2_c*_best.pt.
+# Poľom, lebo na PERUN je limit 4 uzly; %4 drží presne štyri v behu.
+# Index poľa -> súbor váh zo zoradeného zoznamu p2_c*_best.pt.
 #
 #   sbatch --array=0-15%4 ~/dp/jobs/p2_eval_all.sh
 
@@ -25,15 +25,15 @@ mapfile -t WEIGHTS < <(ls -1 "$PROJECT_DIR"/weights/p2_c*_best.pt 2>/dev/null | 
 N=${#WEIGHTS[@]}
 I=$SLURM_ARRAY_TASK_ID
 if [ "$I" -ge "$N" ]; then
-    echo "задача $I: весов всего $N, пропускаю"
+    echo "úloha $I: váh je spolu $N, preskakujem"
     exit 0
 fi
 W="${WEIGHTS[$I]}"
 TAG="${W%_best.pt}"
 
-echo "=== оценка $W (задача $I из $N) ==="
+echo "=== vyhodnotenie $W (úloha $I z $N) ==="
 export YOLO26_SEG_WEIGHTS="$PROJECT_DIR/weights/$W"
-[ -f "$YOLO26_SEG_WEIGHTS" ] || { echo "нет файла весов"; exit 1; }
+[ -f "$YOLO26_SEG_WEIGHTS" ] || { echo "chýba súbor váh"; exit 1; }
 
 python -u "$HOME/dp/projekt/tools/eval_cv.py" \
     --methods yolo26_seg --folds 5 --device cuda \
@@ -42,4 +42,4 @@ python -u "$HOME/dp/projekt/tools/eval_cv.py" \
 
 echo
 grep -h "yolo26_seg:" /dev/null 2>/dev/null || true
-echo "=== ИТОГ $W ==="
+echo "=== SÚHRN $W ==="
